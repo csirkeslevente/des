@@ -52,7 +52,20 @@ async function tolt() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && kulcs && !oldal.querySelector('input')) tolt();
 });
-kulcs ? tolt() : kerd('Add meg a Des kulcsot.');
+async function bank(kod, allapot) {
+  history.replaceState(null, '', location.pathname);
+  oldal.textContent = 'Bank összekötése, ez eltarthat egy percig…';
+  try {
+    const v = await (await fetch(CIM, {method: 'POST', body: ['bank', kod, allapot].join('\n'), credentials: 'omit'})).json();
+    oldal.textContent = v.ok ? 'A bank összekötve.' : 'Nem sikerült: ' + v.hiba;
+  } catch (e) {
+    oldal.textContent = 'Nem jött válasz. Nézd meg a Des táblát.';
+  }
+}
+
+const par = new URLSearchParams(location.search);
+if (par.get('code')) bank(par.get('code'), par.get('state'));
+else kulcs ? tolt() : kerd('Add meg a Des kulcsot.');
 </script>
 </body>
 </html>
