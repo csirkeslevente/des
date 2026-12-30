@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Des">
+<meta name="theme-color" content="#0f1115">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com">
+<title>Des</title>
+<style>
+html,body{background:#0f1115;color:#e8e6df;font-family:ui-monospace,Menlo,monospace;margin:0;padding:20px}
+input,button{box-sizing:border-box;width:100%;margin-top:12px;padding:12px;background:#0f1115;color:#e8e6df;border:1px solid #3a3f48;border-radius:6px;font:16px ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div id="oldal">Betöltés…</div>
+<script>
+const CIM = 'https://script.google.com/macros/s/AKfycbyT4xJsHIVqBd8ny01I02X6ocWbuNyF28ZFhUIrOfgCD-WVT0oaGFj2XCE6sgRMdFOSIA/exec';
+const oldal = document.getElementById('oldal');
+let kulcs = '';
+try { kulcs = localStorage.getItem('desKulcs') || ''; } catch (e) {}
+
+function kerd(uzenet) {
+  oldal.innerHTML = '<div></div><input type="password" autocomplete="off" placeholder="Kulcs"><button>Belépés</button>';
+  oldal.firstChild.textContent = uzenet;
+  oldal.querySelector('button').onclick = () => {
+    kulcs = oldal.querySelector('input').value.trim();
+    if (kulcs) { oldal.textContent = 'Betöltés…'; tolt(); }
+  };
+}
+
+async function tolt() {
+  try {
+    const v = await (await fetch(CIM, {method: 'POST', body: kulcs, credentials: 'omit'})).json();
+    if (!v.html) {
+      try { localStorage.removeItem('desKulcs'); } catch (e) {}
+      kerd('Nem jó a kulcs.');
+      return;
+    }
+    try { localStorage.setItem('desKulcs', kulcs); } catch (e) {}
+    oldal.innerHTML = v.html;
+  } catch (e) {
+    kerd('Nem sikerült betölteni. Próbáld újra.');
+    oldal.querySelector('input').value = kulcs;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && kulcs && !oldal.querySelector('input')) tolt();
+});
+kulcs ? tolt() : kerd('Add meg a Des kulcsot.');
+</script>
+</body>
+</html>
