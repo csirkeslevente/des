@@ -42,7 +42,7 @@ function rendez(a) {
   k.blokkok = a.blokkok.map(b => ({nev: b[0], be: /^be$/i.test(b[1].trim()), sor: +b[2] || 99, tipus: b[3].trim()})).filter(b => b.nev).sort((x, y) => x.sor - y.sor);
   k.ej = a.ejszakak.map(r => {
     const e = perc(r[7]), f = perc(r[8]);
-    return {nap: iso(r[0]), alvas: perc(r[1]), Mély: perc(r[2]) || 0, Könnyű: perc(r[3]) || 0, REM: perc(r[4]) || 0, Ébrenlét: perc(r[5]) || 0, HRV: +r[6] || null,
+    return {nap: iso(r[0]), jott: r[11] || '', alvas: perc(r[1]), Mély: perc(r[2]) || 0, Könnyű: perc(r[3]) || 0, REM: perc(r[4]) || 0, Ébrenlét: perc(r[5]) || 0, HRV: +r[6] || null,
       el: e == null ? null : e < 720 ? e + 1440 : e, fel: f == null ? null : f + (e != null && f + 1440 <= (e < 720 ? e + 1440 : e) ? 2880 : 1440)};
   }).filter(r => r.nap && r.alvas).sort((x, y) => x.nap < y.nap ? -1 : 1);
   /* a sor az ébredés napja, a stressz és a lépés az előtte lévő napé */
@@ -309,6 +309,28 @@ function nap_(d) {
   return {fel: k(tr - w / 360), le: k(tr + w / 360)};
 }
 
+/* ---------- beérkezés: mikor jött meg az adat, és mikor kellett volna ---------- */
+const helyi = d => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Budapest', dateStyle: 'short', timeStyle: 'short'}).format(d);
+const masnap = (s, n) => new Date(nap(s).getTime() + n * 864e5).toISOString().slice(0, 10);
+const idopont = s => { if (/T.*Z$/.test(s)) s = helyi(new Date(s)); const m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2}):(\d{2})/); return m ? {nap: iso(s), perc: +m[4] * 60 + +m[5]} : null; };
+/* minden sor: név, az utolsó megjött nap, állapot (0 rendben, 1 késett, 2 még próbálja, 3 hiányzik), két rövid szöveg */
+function erkezes() {
+  const [t, o] = helyi(new Date()).split(' '), most = perc(o), ut = l => l.length ? l[l.length - 1] : null;
+  const sor = (nev, x, kell, esedek, hatar, eltol, hogyan) => {
+    if (!x) return {nev, nap: '', a: 3, bal: hogyan, jobb: 'még nem jött'};
+    if (x.nap < kell) return {nev, nap: x.nap, a: hatar && most < hatar ? 2 : 3, bal: hogyan, jobb: hatar && most < hatar ? 'még próbálja' : 'hiányzik ' + rovid(kell)};
+    const j = idopont(x.jott || ''); if (!j) return {nev, nap: x.nap, a: 0, bal: hogyan, jobb: 'megvan'};
+    const kes = kul(masnap(x.nap, eltol), j.nap) * 1440 + j.perc - esedek;
+    return kes > 20 ? {nev, nap: x.nap, a: 1, bal: `${op(esedek)} helyett ${j.nap === t || kes < 1440 ? '' : rovid(j.nap) + ' '}${op(j.perc)}`, jobb: 'késett ' + (kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' napot')} : {nev, nap: x.nap, a: 0, bal: 'megjött ' + op(j.perc), jobb: 'időben'};
+  };
+  const hn = nap(t).getUTCDay() || 7, het = masnap(t, 1 - hn - (hn === 1 && most < 630 ? 7 : 0)), he = ut(A.msg.filter(m => m.tema === 'lényeg').map(m => ({nap: m.nap})).sort((x, y) => x.nap < y.nap ? -1 : 1));
+  return [
+    sor('Alvás', ut(A.ej), masnap(t, most < 735 ? -1 : 0), 735, 900, 0, '12:15-kor jön, ha kell, félóránként újra'),
+    sor('Telefon', ut(A.tel), masnap(t, most < 540 ? -2 : -1), 540, 0, 1, '9:00 után küldi a telefonod'),
+    sor('Heti értékelés', he, het, 630, hn === 1 ? 795 : 0, 0, 'hétfőn 10:30-kor készül')
+  ];
+}
+
 /* ---------- oldal ---------- */
 B['Heti forma'] = B['Heti összesítő']; /* régi név a mentett adatokban */
 function blokkEl(b, o) { const e = document.createElement('section'); e.className = 'b'; e.dataset.nev = b.nev; try { B[b.nev] ? B[b.nev](e, o) : altalanos(e, b); } catch (x) { e.innerHTML = fejlec(b.nev) + ures('Ezt most nem sikerült kirajzolni.'); console.error(x); } return e; }
@@ -319,11 +341,15 @@ function kirajzol(o) {
   nyitva = null;
   const m = $('main', oldal);
   A.blokkok.filter(b => b.be || o && o.mind && o.mind.includes(b.nev)).forEach(b => m.append(blokkEl(b, o)));
-  const u = A.ej.length && A.ej[A.ej.length - 1].nap, k = A.tel.length && A.tel[A.tel.length - 1].nap;
-  const kor = (n, x, hat) => x ? `<span class="${kul(x, t) > hat ? 'regi' : ''}">${n} ${rovid(x)}</span>` : '';
+  const er = erkezes();
   const f = document.createElement('footer'); f.className = 'lab';
-  f.innerHTML = `<div class="kor h">${kor('Alvás', u, 9)}${kor('Telefon', k, 3)}</div><nav><button class="gomb">Rendezés</button><button class="gomb">Célok</button><button class="gomb">Bemutató</button></nav>`;
-  const g = $$('button', f); g[0].onclick = () => rendezo(); g[1].onclick = () => celok(); g[2].onclick = () => cimlap();
+  f.innerHTML = `<button class="kor h" aria-label="Mikor jött meg az adat">${er.slice(0, 2).filter(x => x.nap).map(x => `<span class="${x.a > 2 ? 'regi' : ''}">${x.nev} ${rovid(x.nap)}</span>`).join('')}<i></i></button><nav><button class="gomb">Rendezés</button><button class="gomb">Célok</button><button class="gomb">Bemutató</button></nav>`;
+  $('.kor', f).onclick = ev => {
+    ev.stopPropagation();
+    felugro(f, '<b>Mikor jött meg az adat</b>' + erkezes().map(x => `<div class="erk"><span>${x.nev}${x.nap ? ' ' + rovid(x.nap) : ''}<br><span class="h">${h(x.bal)}</span></span><b class="${x.a === 1 || x.a === 3 ? 'sarga' : ''}">${h(x.jobb)}</b></div>`).join(''));
+    const p = $('.felugro', f); p.style.top = 'auto'; p.style.bottom = '0';
+  };
+  const g = $$('.gomb', f); g[0].onclick = () => rendezo(); g[1].onclick = () => celok(); g[2].onclick = () => cimlap();
   oldal.append(f);
 }
 

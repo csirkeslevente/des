@@ -139,8 +139,11 @@ details[open] summary h2:after{content:"\2212"}
 .jegy button:active:before{background:var(--b);border-color:var(--b)}
 .ures{border:1px dashed var(--vonal2);border-radius:14px;padding:22px 16px;text-align:center}
 
-.lab{margin:24px 0 0}
-.lab .kor{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.lab{margin:24px 0 0;position:relative}
+.lab .kor{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:0 0 6px;padding:8px 0;width:100%;text-align:left}
+.lab .kor i{margin-left:auto;width:8px;height:8px;border-right:1px solid var(--hal);border-bottom:1px solid var(--hal);transform:rotate(-45deg)}
+.erk{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--vonal);line-height:1.4}
+.erk>b{white-space:nowrap}
 .lab .kor span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hal);margin-right:7px;vertical-align:2px}
 .lab .kor span.regi{color:var(--b)}
 .lab .kor span.regi:before{background:var(--b)}
