@@ -1,4 +1,4 @@
-/* ---------- bemutató: sokszögvonal, tíz állásponttal ---------- */
+/* ---------- bemutató, tíz lépés ---------- */
 const ALL = [
   {n: 'Heti forma', c: 'Heti forma', s: 'Az egész heted egyetlen formában.', h: 'Hat szempont. Minél több nap sikerült, annál messzebbre ér a széle.', f: 'Bökj két szempontra', j: 'forma', db: 2},
   {n: 'Alvás', c: 'Alvás', s: 'A gyűrű a heti átlagod, fázisokra bontva.', h: 'Bökésre látod, mi szokásos nálad.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
@@ -20,8 +20,8 @@ function cimlap() {
   const all = tar.be('desJatek'), i = all && all !== 'kesz' ? +all : 0, nagy = PT.map(p => [28 + p[0] * 1.54, 90 + p[1] * 5.6]);
   let szint = ''; for (let k = 0; k < 9; k++) { const r = 60 + k * 44; szint += `<path d="M${200 - r} 260C${200 - r} ${260 - r * .8} ${170 + k * 9} ${240 - r} ${205 + r * .8} ${250 - r * .55}S${230 + r} ${300 + r * .5} ${210 + r * .3} ${270 + r}S${200 - r} ${280 + r * .7} ${200 - r} 260Z"/>`; }
   l.innerHTML = `<svg class="hatter" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="#282b32">${szint}</g><path class="rajzol" pathLength="1" d="${vonal(nagy, 1)}" fill="none" stroke="#e8a010" stroke-width="1.5"/>${nagy.map((p, k) => `<g class="pont" style="animation-delay:${.3 + k * .27}s"><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#1b1d22" stroke="#e8a010" stroke-width="1.5"/><circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="#e8a010"/></g>`).join('')}</svg>
-    <h1>DES</h1><div style="position:relative;font-size:17px">Járd végig a tíz álláspontot.</div><div class="h" style="position:relative;margin-top:4px">Nagyjából három perc. Bármikor kiszállhatsz.</div>
-    <div class="gombok">${i ? `<button class="gomb fo">Folytatás, ${i + 1}. álláspont</button><button class="gomb">Új játék</button>` : '<button class="gomb fo">Új játék</button>'}<button class="link" style="text-align:center">${all === 'kesz' ? 'Vissza' : 'Kihagyom'}</button></div>`;
+    <h1>DES</h1><div style="position:relative;font-size:17px">Nézd végig tíz lépésben.</div><div class="h" style="position:relative;margin-top:4px">Nagyjából három perc. Bármikor kiszállhatsz.</div>
+    <div class="gombok">${i ? `<button class="gomb fo">Folytatás, ${i + 1}. lépés</button><button class="gomb">Új játék</button>` : '<button class="gomb fo">Új játék</button>'}<button class="link" style="text-align:center">${all === 'kesz' ? 'Vissza' : 'Kihagyom'}</button></div>`;
   const g = $$('.gomb', l), megy = k => { l.remove(); jatek(k); };
   if (i) { g[0].onclick = () => megy(i); g[1].onclick = () => megy(0); } else g[0].onclick = () => megy(0);
   $('.link', l).onclick = () => { l.remove(); if (!all) { tar.ki('desJatek', 'kihagyva'); szolj('Az oldal alján bármikor elindíthatod.'); } };
@@ -48,7 +48,7 @@ function figyel(ev) {
   J.lat.add(ev.detail.x === undefined ? J.lat.size : ev.detail.x);
   const f = $('.feladat', J.k), db = a.db || 1;
   if (a.db) f.lastChild.textContent = J.lat.size + '/' + db;
-  if (J.lat.size >= db) { J.megvan = true; J.kesz++; f.classList.add('kesz'); const g = $('.gomb', J.k); g.className = 'gomb fo'; g.textContent = J.i === ALL.length - 1 ? 'Zárd a sokszöget' : 'Tovább'; }
+  if (J.lat.size >= db) { J.megvan = true; J.kesz++; f.classList.add('kesz'); const g = $('.gomb', J.k); g.className = 'gomb fo'; g.textContent = J.i === ALL.length - 1 ? 'Befejezem' : 'Tovább'; }
 }
 function allas() {
   csuk();
@@ -95,11 +95,11 @@ function utSzin(d) {
   $$('g[role=button]', d).forEach((g, i) => { const f = () => { g.classList.add('volt'); $('.mond', d).textContent = p[i][3]; jel('ut', i); }; g.onclick = f; g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }; });
 }
 function vege(kesz, ido) {
-  tar.ki('desJatek', 'kesz'); tar.ki('desLibella', '1');
+  tar.ki('desJatek', 'kesz');
   const l = document.createElement('div'); l.className = 'lap cim'; l.setAttribute('role', 'dialog'); const nagy = PT.map(p => [28 + p[0] * 1.54, 90 + p[1] * 5.6]), f = ALL.filter(a => a.j).length, mp = Math.round(ido / 1000);
   l.innerHTML = `<svg class="hatter" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path class="pont" style="animation-delay:1.6s;animation-duration:1.2s" d="${vonal(nagy, 1)}" fill="#e8a01014"/><path d="${vonal(nagy)}" fill="none" stroke="#e8a010" stroke-width="1.5"/><path class="rajzol" style="animation-duration:1.4s" pathLength="1" d="${vonal([nagy[nagy.length - 1], nagy[0]])}" fill="none" stroke="#fff" stroke-width="2"/>${nagy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#e8a010"/>`).join('')}</svg>
-    <div style="position:relative;font-size:32px;font-weight:600;letter-spacing:-.02em">Zárt a sokszög.</div><div style="position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px"><div><div class="kozep">0 mm</div><div class="h">záróhiba</div></div><div><div class="kozep">${kesz}/${f}</div><div class="h">feladat</div></div><div><div class="kozep">${op(mp)}</div><div class="h">perc</div></div></div>
-    <div class="gombok"><div style="border-top:1px solid var(--vonal);padding-top:16px"><b>Megnyílt: Valódi libella</b><div class="h">A telefonod mostantól szintez is. Az oldal legalján találod.</div></div><button class="gomb fo">Irány a Des</button></div>`;
+    <div style="position:relative;font-size:32px;font-weight:600;letter-spacing:-.02em">Végigértél.</div><div style="position:relative;display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:36px;margin-top:22px"><div><div class="kozep">${kesz}/${f}</div><div class="h">feladat</div></div><div><div class="kozep">${op(mp)}</div><div class="h">perc</div></div></div>
+    <div class="gombok"><div class="h">Bármikor újra megnézheted, a gomb az oldal alján van.</div><button class="gomb fo">Irány a Des</button></div>`;
   $('.gomb', l).onclick = () => l.remove();
   kirajzol(); document.body.append(l);
 }

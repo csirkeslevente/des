@@ -2,7 +2,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--sz);font:15px/1.45 var(--sans);min-height:100vh;min-height:100dvh;background:var(--bg)}
-#oldal{max-width:480px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+#oldal{max-width:480px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 10px calc(40px + env(safe-area-inset-bottom))}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0}
 button{cursor:pointer;touch-action:manipulation}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:3px}
@@ -10,10 +10,10 @@ svg{display:block}
 .h{color:var(--hal);font-size:12.5px;line-height:1.45}
 .n,.szam{font-family:var(--kerek);font-weight:700;font-variant-numeric:tabular-nums}
 .sarga{color:var(--b)}
-.fej{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px}
+.fej{display:flex;justify-content:space-between;align-items:baseline;margin:0 8px}
 .fej h1{font:600 19px/1 var(--sans);letter-spacing:.42em;margin:0}
-.lenyeg{font-size:20px;line-height:1.35;font-weight:500;letter-spacing:-.01em;margin:22px 2px 26px;text-wrap:pretty}
-.b{position:relative;border-top:1px solid var(--vonal);padding:18px 2px 20px;scroll-margin-top:calc(104px + env(safe-area-inset-top))}
+.lenyeg{font-size:20px;line-height:1.35;font-weight:500;letter-spacing:-.01em;margin:22px 8px 26px;text-wrap:pretty}
+.b{position:relative;margin:0 0 10px;padding:18px 14px 20px;border-radius:22px;background:linear-gradient(180deg,#ffffff0b,#ffffff05);box-shadow:inset 0 0 0 1px #ffffff0a;scroll-margin-top:calc(104px + env(safe-area-inset-top))}
 .b>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
 .b h2{font:700 16px/1.2 var(--kerek);margin:0}
 .nagy{font:700 38px/1 var(--kerek);font-variant-numeric:tabular-nums}
@@ -57,8 +57,10 @@ svg.forma{width:100%;height:auto;overflow:visible}
 .app .n{text-align:right;font-size:13px}
 
 /* felugró */
-.felugro{position:absolute;left:0;right:0;z-index:5;background:#25282e;border:1px solid var(--vonal2);border-radius:16px;padding:16px;box-shadow:0 10px 30px #0007;animation:fel .18s ease-out}
-.felugro>button:first-child{position:absolute;right:4px;top:4px;width:44px;height:44px;color:var(--hal);font-size:22px}
+.felugro{position:absolute;left:4px;right:4px;z-index:5;border-radius:20px;padding:18px;--hal:#b4b9c2;--vonal:#ffffff1a;box-shadow:0 18px 44px -16px #000b;animation:uveg .2s ease-out}
+.b>:not(.felugro):not(header){transition:opacity .2s}
+.b:has(>.felugro)>:not(.felugro):not(header){opacity:.6}
+.felugro>button:first-child{position:absolute;right:6px;top:6px;width:44px;height:44px;color:var(--hal);font-size:22px}
 .felugro p{margin:8px 0 0}
 .hetnap,.negy{display:flex;gap:4px;margin-top:14px}
 .hetnap div,.negy div{flex:1;text-align:center}
@@ -100,7 +102,7 @@ details[open] summary h2:after{content:"\2212"}
 .jegy button:active:before{background:var(--b);border-color:var(--b)}
 .ures{border:1px dashed var(--vonal2);border-radius:14px;padding:22px 16px;text-align:center}
 
-.lab{margin:26px 2px 0}
+.lab{margin:24px 8px 0}
 .lab .kor{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
 .lab .kor span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hal);margin-right:7px;vertical-align:2px}
 .lab .kor span.regi{color:var(--b)}
@@ -131,7 +133,7 @@ details[open] summary h2:after{content:"\2212"}
 .hud{position:fixed;z-index:90;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--bg);border-bottom:1px solid var(--vonal);display:grid;grid-template-columns:46px 1fr 44px;align-items:center;gap:8px}
 .hud svg{width:100%;height:56px;overflow:visible}
 .hud button{height:44px;font-size:24px;font-weight:300;color:var(--hal)}
-.kartya{position:fixed;z-index:90;left:0;right:0;bottom:0;background:var(--fel);border-top:1px solid var(--b);padding:18px 20px calc(18px + env(safe-area-inset-bottom))}
+.kartya{position:fixed;z-index:90;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:460px;margin:auto;border-radius:22px;padding:18px 20px}
 .kartya>div{max-width:440px;margin:0 auto}
 .kartya h3{font:600 19px/1.2 var(--sans);margin:0 0 6px}
 .kartya p{margin:0 0 4px}
@@ -142,7 +144,7 @@ details[open] summary h2:after{content:"\2212"}
 @keyframes fel{from{opacity:0;transform:translateY(14px)}}
 body.jatek #oldal{padding-top:calc(100px + env(safe-area-inset-top));padding-bottom:calc(100vh - 260px)}
 body.jatek .b{pointer-events:none}
-body.jatek .cel{pointer-events:auto;z-index:60;background:var(--bg);box-shadow:0 0 0 200vmax #1b1d22d9;padding-left:14px;padding-right:14px;margin:0 -14px;border-radius:16px}
+body.jatek .cel{pointer-events:auto;z-index:60;background:var(--bg);box-shadow:0 0 0 200vmax #1b1d22d9;}
 .pulzus{animation:pulz 1.6s infinite}
 @keyframes pulz{50%{opacity:.35}}
 .szin{position:fixed;z-index:70;left:0;right:0;top:calc(73px + env(safe-area-inset-top));bottom:0;background:var(--bg);display:flex;justify-content:center;padding:20px 20px 0}
@@ -158,9 +160,17 @@ body.jatek .cel{pointer-events:auto;z-index:60;background:var(--bg);box-shadow:0
 .ut .cs{fill:var(--bg);stroke:var(--vonal2)}
 .ut g.volt .cs{stroke:var(--b)}
 .ut text{fill:var(--sz);font:500 13px var(--sans);text-anchor:middle}
-.toast{position:fixed;z-index:200;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:var(--fel);border:1px solid var(--b);border-radius:14px;padding:13px 16px}
+.toast{position:fixed;z-index:200;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));max-width:440px;margin:auto;border-radius:16px;padding:13px 16px}
 body.jatek .toast{bottom:auto;top:calc(86px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 
 svg [role=button]:focus{outline:none}
 svg [role=button]:focus-visible text{text-decoration:underline}
+
+/* üveg: csak ami az oldal fölé nyílik. A réteg túllóg a szélen, mert a blur a peremnél különben éles marad */
+.felugro,.toast,.kartya{overflow:hidden;border:1px solid #ffffff1f}
+.felugro:before,.toast:before,.kartya:before{content:"";position:absolute;inset:-60px;z-index:-1;background:rgba(40,43,49,.68);-webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%)}
+@keyframes uveg{from{transform:translateY(8px)}}
+.lap:not(.cim){background:rgba(27,29,34,.72);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%)}
+.lap .rsor{background:#ffffff0a;border-color:#ffffff1a}
+@media (prefers-reduced-transparency:reduce){.felugro:before,.toast:before,.kartya:before,.lap:not(.cim){background:#25282e;-webkit-backdrop-filter:none;backdrop-filter:none}}

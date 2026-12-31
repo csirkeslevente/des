@@ -89,7 +89,7 @@ const B = {
       ['Kipihentség', 'Hány reggel keltél kipihenten?', 'A HRV mutatja, mennyire pihent a tested. Akkor jó, ha a saját szokásos sávodban van' + (lo ? ', most kb. ' + Math.ceil(lo.also) + ' fölött.' : '.'), W.map(x => [n1(x), x.HRV || '?', !!x.jok[2]])],
       ['Időben alvás', 'Hányszor aludtál el időben?', 'Akkor jó, ha a szokott idődtől legfeljebb 1 órával térsz el.', W.map(x => [n1(x), x.el == null ? '?' : oraki(x.el), !!x.jok[3]])],
       ['Kevés telefon', 'Hány napon telefonoztál keveset?', 'Akkor jó, ha a saját átlagod, napi ' + op(atlag) + ' alatt maradtál.', T.map(x => [n1(x), op(x.ossz), x.ossz < atlag])],
-      ['Kevés közösségi', 'Hány napon fért bele a keretbe?', 'TikTok, Instagram, Facebook, Reddit és Snapchat együtt legfeljebb ' + op(ker) + '.', T.map(x => [n1(x), op(x.kozossegi), x.kozossegi <= ker])]];
+      ['Közösségi keret', 'Hány napon fért bele a keretbe?', 'TikTok, Instagram, Facebook, Reddit és Snapchat együtt legfeljebb ' + op(ker) + '.', T.map(x => [n1(x), op(x.kozossegi), x.kozossegi <= ker])]];
     const sc = P.map(p => p[3].filter(d => d[2]).length), pt = (i, r) => { const a = (i * 60 - 90) * Math.PI / 180; return [175 + Math.cos(a) * r, 140 + Math.sin(a) * r]; };
     const pp = sc.map((v, i) => pt(i, 30 + v / P[i][3].length * 60));
     let s = `<defs><radialGradient id="hfg" gradientUnits="userSpaceOnUse" cx="175" cy="140" r="92"><stop offset="0" stop-color="#e8a010" stop-opacity=".06"/><stop offset="1" stop-color="#e8a010" stop-opacity=".5"/></radialGradient></defs><circle cx="175" cy="140" r="90" fill="#202329" stroke="#3d424b"/><path d="${ivelt(pp, 1, 5)}" fill="url(#hfg)" stroke="#e8a010" stroke-width="2"/>`;
@@ -123,11 +123,11 @@ const B = {
   },
 
   Képernyőidő(e) {
-    const t = A.tel.slice(-10); if (!t.length) { e.innerHTML = fejlec('Képernyőidő') + ures('Még nincs mérés.'); return; }
-    const c = celja(), max = Math.max(...t.map(x => x.ossz), 60), h7 = t.slice(-7);
+    const t = A.tel.slice(-7); if (!t.length) { e.innerHTML = fejlec('Képernyőidő') + ures('Még nincs mérés.'); return; }
+    const c = celja(), max = Math.max(...t.map(x => x.ossz), 60);
     t.forEach(x => x.egyeb = Math.max(0, x.ossz - x.kozossegi - x.video - x.jatek));
-    e.innerHTML = fejlec('Képernyőidő', '<span class="h">napi átlag</span>') +
-      `<div class="ket"><div><div class="nagy">${op(atl(h7.map(x => x.ossz)))}</div><div class="h">összesen</div></div><div style="text-align:right"><div class="nagy sarga">${op(atl(h7.map(x => x.kozossegi)))}</div><div class="h">közösségi${c ? ', keret ' + op(c.hatar) : ''}</div></div></div>
+    e.innerHTML = fejlec('Képernyőidő', `<span class="h">${t.length} nap átlaga</span>`) +
+      `<div class="ket"><div><div class="nagy">${op(atl(t.map(x => x.ossz)))}</div><div class="h">összesen</div></div><div style="text-align:right"><div class="nagy sarga">${op(atl(t.map(x => x.kozossegi)))}</div><div class="h">közösségi${c ? ', keret ' + op(c.hatar) : ''}</div></div></div>
       <div class="osz">${t.map(x => `<button aria-label="${rovid(x.nap)}, ${op(x.ossz)}"><span style="height:${x.ossz / max * 100}%">${TKAT.slice().reverse().map(z => `<i style="flex:${x[z[0]]} 0 0;background:${z[2]}"></i>`).join('')}</span></button>`).join('')}</div>
       <div class="tengely">${t.map(x => `<span>${HET[nap(x.nap).getUTCDay()]}</span>`).join('')}</div>
       <div class="jel h">${TKAT.map(z => `<span style="--c:${z[2]}">${z[1]}</span>`).join('')}</div>`;
@@ -161,8 +161,8 @@ const B = {
       const v = mind[mind.length - 1].nap; l = mind.filter(x => kul(x.nap, v) < ny[i]); elso = l[0].nap; hossz = kul(elso, v) + 1; w = 304 / hossz;
       let o = ''; for (let m = F; m <= 2160; m += 240) o += `<path d="M44 ${y(m)}H350" stroke="#2c3037"/><text x="34" y="${y(m) + 4}" text-anchor="end" fill="#979da7" font-size="12">${oraki(m)}</text>`;
       const al = ivelt.bind(null), mo = k => al(l.map((x, j) => [qx(x), y(atl(l.slice(Math.max(0, j - 3), j + 4).map(z => z[k])))]), 0, 6);
-      const ip = ID ? `M44 ${y(ID[0])}H350M44 ${y(ID[1])}H350` : '', at = mo('el') + mo('fel');
-      T.innerHTML = `<svg viewBox="0 0 350 200" role="img" aria-label="Elalvás és ébredés, ${l.length} éjszaka">${o}<g stroke-width="${szor(w * .55, .9, 5.5)}" stroke-linecap="${w > 3 ? 'round' : 'butt'}">${l.map(x => `<path class="e" d="M${qx(x)} ${y(x.el)}V${y(x.fel)}" stroke="${x.min == null ? '#4a505a' : MIN[x.min][1]}"/>`).join('')}</g><g fill="none"><path d="${ip}${at}" stroke="#1b1d22" stroke-width="3.5" opacity=".7"/><path d="${ip}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5"/><path d="${at}" stroke="#fff" stroke-width="1.5"/></g></svg>`;
+      const ip = ID ? `M44 ${y(ID[0])}H350M44 ${y(ID[1])}H350` : '', at = mo('el') + mo('fel'), kp = l[Math.floor((l.length - 1) / 2)].nap;
+      T.innerHTML = `<svg viewBox="0 0 350 214" role="img" aria-label="Elalvás és ébredés, ${l.length} éjszaka">${o}<g stroke-width="${szor(w * .55, .9, 5.5)}" stroke-linecap="${w > 3 ? 'round' : 'butt'}">${l.map(x => `<path class="e" d="M${qx(x)} ${y(x.el)}V${y(x.fel)}" stroke="${x.min == null ? '#4a505a' : MIN[x.min][1]}"/>`).join('')}</g><g fill="none"><path d="${ip}${at}" stroke="#1b1d22" stroke-width="3.5" opacity=".7"/><path d="${ip}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5"/><path d="${at}" stroke="#fff" stroke-width="1.5"/></g><g fill="#979da7" font-size="12">${[[46, elso, 'start'], [szor(46 + (kul(elso, kp) + .5) * w, 130, 266), kp, 'middle'], [350, v, 'end']].map(q => `<text x="${q[0]}" y="211" text-anchor="${q[2]}">${rovid(q[1])}</text>`).join('')}</g></svg>`;
     };
     g.forEach((b, i) => b.onclick = () => { rajz(i); jel('tav'); });
     const elt = (v, i) => { const d = v - i; return Math.abs(d) <= 10 ? 'pont az ideális időben' : (Math.abs(d) < 60 ? Math.round(Math.abs(d)) + ' perccel' : op(Math.abs(d)) + ' órával') + (d > 0 ? ' később' : ' korábban') + ' az ideálisnál'; };
@@ -209,7 +209,6 @@ const B = {
     e.innerHTML = fejlec('Csúcsok', A.ej[0] ? `<span class="h">${rovid(A.ej[0].nap)} óta</span>` : '') + (s.map(r => `<div class="sor" style="grid-template-columns:1fr auto 62px;gap:14px"><span>${r[0]}</span><span class="kozep" style="font-size:18px">${r[1]}</span><span class="h" style="text-align:right">${r[2]}</span></div>`).join('') || ures('Még nincs mérés.'));
   }
 };
-B.Libella = B['Heti forma'];
 
 function jegyzetBlokk(e, nev) {
   const t = A.msg.filter(m => m.tema === nev.toLowerCase() && !m.kesz).reverse();
@@ -252,7 +251,6 @@ function kirajzol(o) {
   const f = document.createElement('footer'); f.className = 'lab';
   f.innerHTML = `<div class="kor h">${kor('Alvás', u, 9)}${kor('Telefon', k, 3)}</div><nav><button class="gomb">Rendezés</button><button class="gomb">Bemutató</button></nav>`;
   const g = $$('button', f); g[0].onclick = () => rendezo(); g[1].onclick = () => cimlap();
-  if (tar.be('desLibella')) { const v = document.createElement('button'); v.className = 'link'; v.style.cssText = 'display:block;margin:10px auto 0'; v.textContent = 'Valódi libella'; v.onclick = szintezo; f.append(v); }
   oldal.append(f);
 }
 
@@ -333,21 +331,3 @@ function rendezo(kesz) {
   document.body.append(l); return l;
 }
 
-/* ---------- valódi libella ---------- */
-async function szintezo() {
-  const D = window.DeviceOrientationEvent;
-  try { if (D && D.requestPermission && await D.requestPermission() !== 'granted') { szolj('A mozgásérzékelőhöz engedély kell.'); return; } } catch (x) { szolj('Ez a telefon most nem adott engedélyt.'); return; }
-  const l = document.createElement('div'); l.className = 'lap'; l.style.justifyContent = 'space-between';
-  l.innerHTML = '<div style="display:flex;justify-content:space-between"><b style="font-size:19px">Valódi libella</b><button class="link">Bezár</button></div><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="146" fill="none" stroke="#4a505a"/><circle cx="150" cy="150" r="96" fill="none" stroke="#33373f"/><circle class="bel" cx="150" cy="150" r="34" fill="none" stroke="#979da7"/><path d="M150 4V296M4 150H296" stroke="#33373f"/><g class="bu"><circle cx="150" cy="150" r="26" fill="#e8a010"/><ellipse cx="141" cy="140" rx="8" ry="5" fill="#fff" opacity=".7" transform="rotate(-35 141 140)"/></g></svg><div style="text-align:center;padding-bottom:30px"><div class="nagy" style="font-size:56px">0,0°</div><div class="h" style="margin-top:12px">Tedd le a telefont a hátára. Játék, nem műszer.</div></div>';
-  let van = false;
-  const f = ev => {
-    if (ev.beta == null) return; van = true;
-    const d = Math.min(90, Math.hypot(ev.beta, ev.gamma)), k = Math.min(1, 116 / (Math.hypot(ev.beta, ev.gamma) * 11 || 1)) * 11;
-    $('.bu', l).setAttribute('transform', `translate(${-ev.gamma * k},${-ev.beta * k})`);
-    $('.nagy', l).textContent = d.toFixed(1).replace('.', ',') + '°'; $('.nagy', l).style.color = d < .5 ? 'var(--b)' : ''; $('.bel', l).setAttribute('stroke', d < .5 ? '#e8a010' : '#979da7');
-  };
-  addEventListener('deviceorientation', f);
-  $('.link', l).onclick = () => { removeEventListener('deviceorientation', f); l.remove(); };
-  document.body.append(l);
-  setTimeout(() => { if (!van && l.isConnected) $('.h', l).textContent = 'Ez az eszköz nem ad dőlésadatot. Telefonon működik.'; }, 1500);
-}
