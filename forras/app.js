@@ -21,9 +21,6 @@ const ma = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Budapest'})
 const kul = (a, b) => Math.round((nap(b) - nap(a)) / 864e5);
 const atl = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const kozep = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n ? (b[(n - 1) >> 1] + b[n >> 1]) / 2 : 0; };
-// Meddig tart a banki adat: az egyenleg napja, vagy exportnál az utolsó költés napja.
-const penzFriss = p => { const e = p.egyenleg.find(x => x.penznem === 'HUF'), m = p.honapok[p.honapok.length - 1]; return e ? e.mikor : m.honap + '-' + (Object.keys(m.napi).sort().pop() || '01'); };
-const ft = v => Math.round(v).toLocaleString('hu-HU') + ' Ft';
 const szor = (v, a, b) => Math.max(a, Math.min(b, v));
 const $ = (s, e) => (e || document).querySelector(s);
 const $$ = (s, e) => [...(e || document).querySelectorAll(s)];
@@ -183,24 +180,6 @@ const B = {
     rajz(0);
   },
 
-  Pénz(e, o) {
-    let p = A.nyers.penz; const minta = !p && o && o.minta;
-    if (minta) p = MINTA;
-    if (!p || !p.honapok.length) { e.innerHTML = fejlec('Pénz') + ures('Az OTP jóváhagyása után telik meg.'); return; }
-    const m = p.honapok[p.honapok.length - 1], u = p.honapok[p.honapok.length - 2], rejt = !minta && tar.be('desPenz') !== 'nyitva';
-    const gorbe = x => { const r = []; let s = 0; for (let i = 1; i <= 31; i++) { s += x.napi[String(i).padStart(2, '0')] || 0; r.push(s); } return r; };
-    const friss = penzFriss(p), most = m.honap === friss.slice(0, 7) ? +friss.slice(8) : 31, a = gorbe(m).slice(0, minta ? 18 : most), b = u ? gorbe(u) : [], mx = Math.max(...a, ...b, 1);
-    const ut = q => q.map((v, i) => (i ? 'L' : 'M') + (i / 30 * 340 + 2).toFixed(1) + ' ' + (108 - v / mx * 100).toFixed(1)).join('');
-    const sz = v => rejt ? '•••••' : ft(v), eg = p.egyenleg.filter(x => x.penznem === 'HUF');
-    e.innerHTML = fejlec('Pénz', minta ? '<span class="minta">minta</span>' : `<button class="link" style="margin:-10px 0">${rejt ? 'mutasd' : 'rejtsd el'}</button>`) +
-      `<div class="nagy" style="font-size:32px">${sz(eg[0] ? eg.reduce((s, x) => s + x.ertek, 0) : m.ki)}</div><div class="h" style="margin:7px 0 16px">${eg[0] ? 'egyenleg, ' + rovid(eg[0].mikor) : `kiadás ${HOSSZU[+m.honap.slice(5) - 1]} ${most === 1 ? '1-jéig' : most + '-ig'}`}</div>
-      <svg viewBox="0 0 344 112" style="width:100%;height:auto" role="img" aria-label="Havi költés összehasonlítva az előző hónappal"><path d="M0 109H344" stroke="#33373f"/>${b.length ? `<path d="${ut(b)}" fill="none" stroke="#666d79" stroke-width="1.5" stroke-dasharray="3 4"/>` : ''}<path d="${ut(a)}" fill="none" stroke="#e8a010" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${(a.length - 1) / 30 * 340 + 2}" cy="${108 - a[a.length - 1] / mx * 100}" r="4" fill="#e8a010"/></svg>
-      <div class="h" style="margin:8px 0 14px">Elköltött pénz a hónapban, persely nélkül. Szaggatott: az előző hónap.</div>
-      <div class="ket" style="margin-bottom:14px"><div><div class="kozep" style="font-size:18px">${sz(eg[0] || !u ? m.ki : b[most - 1])}</div><div class="h">${eg[0] || !u ? 'kiadás, ' + HOSSZU[+m.honap.slice(5) - 1] : `${HOSSZU[+u.honap.slice(5) - 1]} ${most === 1 ? '1-jéig' : most + '-ig'}`}</div></div><div><div class="kozep" style="font-size:18px">${sz(m.be)}</div><div class="h">bevétel</div></div></div>` +
-      m.hova.map(x => `<div class="sor app" style="grid-template-columns:minmax(0,1fr) 60px 92px"><span>${h(x[0])}</span><em style="--w:${x[1] / m.hova[0][1] * 100}%"></em><span class="n">${sz(x[1])}</span></div>`).join('');
-    const g = $('header button', e); if (g) g.onclick = () => { tar.ki('desPenz', rejt ? 'nyitva' : null); B.Pénz(e, o); };
-  },
-
   'Korábbi bejegyzések'(e) {
     const jt = new Set(A.blokkok.filter(b => b.tipus === 'jegyzet').map(b => b.nev.toLowerCase()));
     const s = A.msg.filter(m => !jt.has(m.tema)), n = [...new Set(s.map(m => m.nap))].sort().reverse();
@@ -231,9 +210,6 @@ const B = {
   }
 };
 B.Libella = B['Heti forma'];
-const MINTA = {egyenleg: [{nev: 'minta', ertek: 412300, penznem: 'HUF', mikor: '2026-12-18'}], honapok: [
-  {honap: '2026-11', be: 520000, ki: 318000, napi: {'02': 60000, '05': 18000, '09': 42000, '14': 31000, '18': 52000, '23': 64000, '28': 51000}, hova: []},
-  {honap: '2026-12', be: 520000, ki: 187400, napi: {'01': 24000, '04': 38000, '08': 21400, '12': 46000, '15': 33000, '17': 25000}, hova: [['Lakbér', 84000], ['Bolt', 41200], ['Üzemanyag', 28500], ['Étterem', 19700]]}]};
 
 function jegyzetBlokk(e, nev) {
   const t = A.msg.filter(m => m.tema === nev.toLowerCase() && !m.kesz).reverse();
@@ -271,10 +247,10 @@ function kirajzol(o) {
   nyitva = null;
   const m = $('main', oldal);
   A.blokkok.filter(b => b.be || o && o.mind && o.mind.includes(b.nev)).forEach(b => m.append(blokkEl(b, o)));
-  const u = A.ej.length && A.ej[A.ej.length - 1].nap, k = A.tel.length && A.tel[A.tel.length - 1].nap, p = A.nyers.penz && A.nyers.penz.honapok.length && penzFriss(A.nyers.penz);
+  const u = A.ej.length && A.ej[A.ej.length - 1].nap, k = A.tel.length && A.tel[A.tel.length - 1].nap;
   const kor = (n, x, hat) => x ? `<span class="${kul(x, t) > hat ? 'regi' : ''}">${n} ${rovid(x)}</span>` : '';
   const f = document.createElement('footer'); f.className = 'lab';
-  f.innerHTML = `<div class="kor h">${kor('Alvás', u, 9)}${kor('Telefon', k, 3)}${p ? kor('Bank', p, A.nyers.penz.egyenleg.length ? 3 : 40) : ''}</div><nav><button class="gomb">Rendezés</button><button class="gomb">Bemutató</button></nav>`;
+  f.innerHTML = `<div class="kor h">${kor('Alvás', u, 9)}${kor('Telefon', k, 3)}</div><nav><button class="gomb">Rendezés</button><button class="gomb">Bemutató</button></nav>`;
   const g = $$('button', f); g[0].onclick = () => rendezo(); g[1].onclick = () => cimlap();
   if (tar.be('desLibella')) { const v = document.createElement('button'); v.className = 'link'; v.style.cssText = 'display:block;margin:10px auto 0'; v.textContent = 'Valódi libella'; v.onclick = szintezo; f.append(v); }
   oldal.append(f);

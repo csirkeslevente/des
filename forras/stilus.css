@@ -158,7 +158,6 @@ body.jatek .cel{pointer-events:auto;z-index:60;background:var(--bg);box-shadow:0
 .ut .cs{fill:var(--bg);stroke:var(--vonal2)}
 .ut g.volt .cs{stroke:var(--b)}
 .ut text{fill:var(--sz);font:500 13px var(--sans);text-anchor:middle}
-.minta{border:1px solid var(--hal);border-radius:2px;padding:2px 6px;font-size:11px;color:var(--hal)}
 .toast{position:fixed;z-index:200;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:var(--fel);border:1px solid var(--b);border-radius:14px;padding:13px 16px}
 body.jatek .toast{bottom:auto;top:calc(86px + env(safe-area-inset-top))}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
