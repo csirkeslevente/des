@@ -317,18 +317,36 @@ const idopont = s => { if (/T.*Z$/.test(s)) s = helyi(new Date(s)); const m = St
 function erkezes() {
   const [t, o] = helyi(new Date()).split(' '), most = perc(o), ut = l => l.length ? l[l.length - 1] : null;
   const sor = (nev, x, kell, esedek, hatar, eltol, hogyan) => {
-    if (!x) return {nev, nap: '', a: 3, bal: hogyan, jobb: 'még nem jött'};
-    if (x.nap < kell) return {nev, nap: x.nap, a: hatar && most < hatar ? 2 : 3, bal: hogyan, jobb: hatar && most < hatar ? 'még próbálja' : 'hiányzik ' + rovid(kell)};
+    if (!x) return {nev, nap: '', kell, a: 3, bal: hogyan, jobb: 'még nem jött'};
+    if (x.nap < kell) return {nev, nap: x.nap, kell, a: hatar && most < hatar ? 2 : 3, bal: hogyan, jobb: hatar && most < hatar ? 'még próbálja' : 'hiányzik ' + rovid(kell)};
+    if (x.ures) return {nev, nap: x.nap, a: 0, bal: 'aznap nem mért az órád', jobb: 'nincs mérés'};
     const j = idopont(x.jott || ''); if (!j) return {nev, nap: x.nap, a: 0, bal: hogyan, jobb: 'megvan'};
     const kes = kul(masnap(x.nap, eltol), j.nap) * 1440 + j.perc - esedek;
-    return kes > 20 ? {nev, nap: x.nap, a: 1, bal: `${op(esedek)} helyett ${j.nap === t || kes < 1440 ? '' : rovid(j.nap) + ' '}${op(j.perc)}`, jobb: 'késett ' + (kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' napot')} : {nev, nap: x.nap, a: 0, bal: 'megjött ' + op(j.perc), jobb: 'időben'};
+    return kes > 20 ? {nev, nap: x.nap, a: 1, bal: `${op(esedek)} helyett ${j.nap === t || kes < 1440 ? '' : rovid(j.nap) + ' '}${op(j.perc)}`, kes: kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' nap', ma: j.nap === t, jobb: 'késett ' + (kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' napot')} : {nev, nap: x.nap, a: 0, bal: 'megjött ' + op(j.perc), jobb: 'időben'};
   };
   const hn = nap(t).getUTCDay() || 7, het = masnap(t, 1 - hn - (hn === 1 && most < 630 ? 7 : 0)), he = ut(A.msg.filter(m => m.tema === 'lényeg').map(m => ({nap: m.nap})).sort((x, y) => x.nap < y.nap ? -1 : 1));
+  const ejs = A.nyers.ejszakak.map(r => ({nap: iso(r[0]), jott: r[11] || '', ures: !perc(r[1])})).filter(r => r.nap).sort((x, y) => x.nap < y.nap ? -1 : 1);
   return [
-    sor('Alvás', ut(A.ej), masnap(t, most < 735 ? -1 : 0), 735, 900, 0, '12:15-kor jön, ha kell, félóránként újra'),
+    sor('Alvás', ut(ejs), masnap(t, most < 735 ? -1 : 0), 735, 915, 0, '12:15-kor jön, ha kell, félóránként újra'),
     sor('Telefon', ut(A.tel), masnap(t, most < 540 ? -2 : -1), 540, 0, 1, '9:00 után küldi a telefonod'),
-    sor('Heti értékelés', he, het, 630, hn === 1 ? 795 : 0, 0, 'hétfőn 10:30-kor készül')
+    sor('Heti értékelés', he, het, 630, hn === 1 ? 810 : 0, 0, 'hétfőn 10:30-kor készül')
   ];
+}
+
+/* az oldal alja: csak az látszik, ami most érvényes. Szint: 0 rendben, 1 folyamatban, 2 hiányzik */
+function jegyzetek() {
+  const [t, o] = helyi(new Date()).split(' '), most = perc(o), teg = masnap(t, -1), [a, k, he] = erkezes(), baj = [], info = [], keso = [];
+  if (a.a === 2) { const n = Math.floor((most - 735) / 30) + 1; baj.push([1, 'A mai éjszakád még nem jött meg. ' + (n > 5 ? 'Most megy az utolsó próba.' : `Újra megnézem kb. ${op(735 + n * 30)}-kor${n === 5 ? ', ez az utolsó próba' : `, még ${6 - n} próba van`}.`)]); }
+  if (a.a === 3) baj.push(a.kell === t ? [2, 'A mai éjszakád nem jött meg, holnap 12:15-kor pótlódik. Addig nyisd meg a Garmin appot, hogy az órád szinkronizáljon.'] : [2, `Hiányzik az éjszakád (${rovid(a.kell)}), ${most < 735 ? 'ma' : 'holnap'} 12:15-kor pótlódik.`]);
+  if (k.a === 3) baj.push([k.kell === teg && most < 720 ? 1 : 2, `A képernyőidő (${rovid(k.kell)}) még nem jött meg.` + (k.kell !== teg ? '' : most < 720 ? ' A telefonod küldi, miután feloldottad.' : ' Indítsd el kézzel a Képernyőidő parancsot.')]);
+  if (he.a === 2) baj.push([1, 'A heti értékelés még várja az adatokat. A 11:00-s értesítés ezért a múlt heti mondatot hozza.']);
+  if (he.a === 3) baj.push([2, he.kell === t ? 'A heti értékelés ma nem készült el.' : `A heti értékelés (${rovid(he.kell)}) elmaradt.`]);
+  if (a.a < 2 && a.nap < t && most < 735) info.push('A mai éjszakád 12:15-kor jön.');
+  if (k.a < 3 && k.nap < teg && most < 540) info.push('A tegnapi képernyőidő 9:00 után jön.');
+  if (a.a < 2 && most >= 735 && !A.nyers.ejszakak.some(r => r[11])) info.push('Holnap 12:15-kor lesz az első automatikus alvás frissítés.');
+  if (k.a === 1 && k.ma) keso.push('a telefoné ' + k.kes); if (a.a === 1 && a.ma) keso.push('az alvásé ' + a.kes);
+  const jo = info.some(x => /jön\.$/.test(x)) ? 'Eddig minden adat' : 'Minden adat';
+  return {szint: Math.max(0, ...baj.map(x => x[0])), sorok: (baj.length ? baj.map(x => x[1]) : [keso.length ? `${jo} megjött, ${keso.join(', ')} késéssel.` : `${jo} rendben megjött.`]).concat(info)};
 }
 
 /* ---------- oldal ---------- */
@@ -343,7 +361,8 @@ function kirajzol(o) {
   A.blokkok.filter(b => b.be || o && o.mind && o.mind.includes(b.nev)).forEach(b => m.append(blokkEl(b, o)));
   const er = erkezes();
   const f = document.createElement('footer'); f.className = 'lab';
-  f.innerHTML = `<button class="kor h" aria-label="Mikor jött meg az adat">${er.slice(0, 2).filter(x => x.nap).map(x => `<span class="${x.a > 2 ? 'regi' : ''}">${x.nev} ${rovid(x.nap)}</span>`).join('')}<i></i></button><nav><button class="gomb">Rendezés</button><button class="gomb">Célok</button><button class="gomb">Bemutató</button></nav>`;
+  const jz = jegyzetek();
+  f.innerHTML = `<nav><button class="gomb">Rendezés</button><button class="gomb">Célok</button><button class="gomb">Bemutató</button></nav><button class="kor h" aria-label="Mikor jött meg az adat"><span class="allapot" style="--p:${MIN[[3, 1, 0][jz.szint]][1]}">${jz.sorok.map(x => `<span>${h(x)}</span>`).join('')}<span class="nap">${er.slice(0, 2).filter(x => x.nap).map(x => `${x.nev} ${rovid(x.nap)}`).join(', ')}</span></span><i></i></button>`;
   $('.kor', f).onclick = ev => {
     ev.stopPropagation();
     felugro(f, '<b>Mikor jött meg az adat</b>' + erkezes().map(x => `<div class="erk"><span>${x.nev}${x.nap ? ' ' + rovid(x.nap) : ''}<br><span class="h">${h(x.bal)}</span></span><b class="${x.a === 1 || x.a === 3 ? 'sarga' : ''}">${h(x.jobb)}</b></div>`).join(''));
