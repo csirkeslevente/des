@@ -299,3 +299,7 @@ button.ujsor{display:block;padding:2px 0 15px;border-top:0;font-size:16px;font-w
 .magy.kozepre{text-align:center}
 .jel .pontj:before{width:9px;height:9px;border-radius:50%;background:var(--sz);vertical-align:-1px}
 .jel .savj:before{width:20px;height:4px;border-radius:2px;background:#ffffff66;vertical-align:2px}
+.pipal{flex:none;width:44px;height:44px;margin:-8px -10px -8px -6px;display:grid;place-items:center;align-self:center}
+.pipal:before{content:"";width:18px;height:18px;border:1px solid var(--hal);border-radius:50%}
+.pipal:active:before{background:var(--b);border-color:var(--b)}
+.erk:has(.pipal)>span{flex:1}

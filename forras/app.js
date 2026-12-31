@@ -314,6 +314,7 @@ function nap_(d) {
 const helyi = d => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Budapest', dateStyle: 'short', timeStyle: 'short'}).format(d);
 const masnap = (s, n) => new Date(nap(s).getTime() + n * 864e5).toISOString().slice(0, 10);
 const idopont = s => { if (/T.*Z$/.test(s)) s = helyi(new Date(s)); const m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2}):(\d{2})/); return m ? {nap: iso(s), perc: +m[4] * 60 + +m[5]} : null; };
+const ALV = 555, ALVIG = 720; /* az éjszaka első nézése 9:15, az ötödik újrapróba 11:45 */
 /* minden sor: név, az utolsó megjött nap, állapot (0 rendben, 1 késett, 2 még próbálja, 3 hiányzik), két rövid szöveg */
 function erkezes() {
   const [t, o] = helyi(new Date()).split(' '), most = perc(o), ut = l => l.length ? l[l.length - 1] : null;
@@ -323,12 +324,12 @@ function erkezes() {
     if (x.ures) return {nev, nap: x.nap, a: 0, bal: 'aznap nem mért az órád', jobb: 'nincs mérés'};
     const j = idopont(x.jott || ''); if (!j) return {nev, nap: x.nap, a: 0, bal: hogyan, jobb: 'megvan'};
     const kes = kul(masnap(x.nap, eltol), j.nap) * 1440 + j.perc - esedek;
-    return kes > 20 ? {nev, nap: x.nap, a: 1, bal: `${op(esedek)} helyett ${j.nap === t || kes < 1440 ? '' : rovid(j.nap) + ' '}${op(j.perc)}`, kes: kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' nap', ma: j.nap === t, jobb: 'késett ' + (kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' napot')} : {nev, nap: x.nap, a: 0, bal: 'megjött ' + op(j.perc), jobb: 'időben'};
+    return kes > (hatar ? hatar - esedek + 5 : 20) ? {nev, nap: x.nap, a: 1, bal: `${op(esedek)} helyett ${j.nap === t || kes < 1440 ? '' : rovid(j.nap) + ' '}${op(j.perc)}`, kes: kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' nap', ma: j.nap === t, jobb: 'késett ' + (kes < 1440 ? op(kes) : Math.floor(kes / 1440) + ' napot')} : {nev, nap: x.nap, a: 0, bal: 'megjött ' + op(j.perc), jobb: 'időben'};
   };
   const hn = nap(t).getUTCDay() || 7, het = masnap(t, 1 - hn - (hn === 1 && most < 630 ? 7 : 0)), he = ut(A.msg.filter(m => m.tema === 'lényeg').map(m => ({nap: m.nap})).sort((x, y) => x.nap < y.nap ? -1 : 1));
   const ejs = A.nyers.ejszakak.map(r => ({nap: iso(r[0]), jott: r[11] || '', ures: !perc(r[1])})).filter(r => r.nap).sort((x, y) => x.nap < y.nap ? -1 : 1);
   return [
-    sor('Alvás', ut(ejs), masnap(t, most < 735 ? -1 : 0), 735, 915, 0, '12:15-kor jön, ha kell, félóránként újra'),
+    sor('Alvás', ut(ejs), masnap(t, most < ALV ? -1 : 0), ALV, ALVIG, 0, op(ALV) + '-kor nézem, ha kell, félóránként újra'),
     sor('Telefon', ut(A.tel), masnap(t, most < 540 ? -2 : -1), 540, 0, 1, '9:00 után küldi a telefonod'),
     sor('Heti értékelés', he, het, 630, hn === 1 ? 810 : 0, 0, 'hétfőn 10:30-kor készül')
   ];
@@ -337,14 +338,13 @@ function erkezes() {
 /* az oldal alja: csak az látszik, ami most érvényes. Szint: 0 rendben, 1 folyamatban, 2 hiányzik */
 function jegyzetek() {
   const [t, o] = helyi(new Date()).split(' '), most = perc(o), teg = masnap(t, -1), [a, k, he] = erkezes(), baj = [], info = [], keso = [];
-  if (a.a === 2) { const n = Math.floor((most - 735) / 30) + 1; baj.push([1, 'A mai éjszakád még nem jött meg. ' + (n > 5 ? 'Most megy az utolsó próba.' : `Újra megnézem kb. ${op(735 + n * 30)}-kor${n === 5 ? ', ez az utolsó próba' : `, még ${6 - n} próba van`}.`)]); }
-  if (a.a === 3) baj.push(a.kell === t ? [2, 'A mai éjszakád nem jött meg, holnap 12:15-kor pótlódik. Addig nyisd meg a Garmin appot, hogy az órád szinkronizáljon.'] : [2, `Hiányzik az éjszakád (${rovid(a.kell)}), ${most < 735 ? 'ma' : 'holnap'} 12:15-kor pótlódik.`]);
+  if (a.a === 2) { const n = Math.floor((most - ALV) / 30) + 1; baj.push([1, 'A mai éjszakád még nem jött meg. ' + (n > 5 ? 'Most megy az utolsó próba.' : `Újra megnézem kb. ${op(ALV + n * 30)}-kor${n === 5 ? ', ez az utolsó próba' : `, még ${6 - n} próba van`}.`)]); }
+  if (a.a === 3) baj.push(a.kell === t ? [2, `A mai éjszakád nem jött meg, holnap ${op(ALV)}-kor pótlódik. Addig nyisd meg a Garmin appot, hogy az órád szinkronizáljon.`] : [2, `Hiányzik az éjszakád (${rovid(a.kell)}), ${most < ALV ? 'ma' : 'holnap'} ${op(ALV)}-kor pótlódik.`]);
   if (k.a === 3) baj.push([k.kell === teg && most < 720 ? 1 : 2, `A képernyőidő (${rovid(k.kell)}) még nem jött meg.` + (k.kell !== teg ? '' : most < 720 ? ' A telefonod küldi, miután feloldottad.' : ' Indítsd el kézzel a Képernyőidő parancsot.')]);
   if (he.a === 2) baj.push([1, 'A heti értékelés még várja az adatokat, félóránként újra megnézem.']);
   if (he.a === 3) baj.push([2, he.kell === t ? 'A heti értékelés ma nem készült el.' : `A heti értékelés (${rovid(he.kell)}) elmaradt.`]);
-  if (a.a < 2 && a.nap < t && most < 735) info.push('A mai éjszakád 12:15-kor jön.');
+  if (a.a < 2 && a.nap < t && most < ALV) info.push(`A mai éjszakád ${op(ALV)} után jön.`);
   if (k.a < 3 && k.nap < teg && most < 540) info.push('A tegnapi képernyőidő 9:00 után jön.');
-  if (a.a < 2 && most >= 735 && !A.nyers.ejszakak.some(r => r[11])) info.push('Holnap 12:15-kor lesz az első automatikus alvás frissítés.');
   if (k.a === 1 && k.ma) keso.push('a telefoné ' + k.kes); if (a.a === 1 && a.ma) keso.push('az alvásé ' + a.kes);
   const jo = info.some(x => /jön\.$/.test(x)) ? 'Eddig minden adat' : 'Minden adat';
   return {szint: Math.max(0, ...baj.map(x => x[0])), sorok: (baj.length ? baj.map(x => x[1]) : [keso.length ? `${jo} megjött, ${keso.join(', ')} késéssel.` : `${jo} rendben megjött.`]).concat(info)};

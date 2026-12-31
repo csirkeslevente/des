@@ -90,7 +90,7 @@ function ertSzin(d) {
 }
 function utSzin(d) {
   const p = [['Óra', 58, 34, 'A Garmin méri az alvást, a stresszt és a lépést. Naponta kerül át.'], ['iPhone', 172, 34, 'Naponta elküldi, melyik app mennyi ideig ment.'],
-    ['Claude', 58, 138, 'Délben áthozza az éjszakádat, hétfőn tanácsot ír.'], ['Des tábla', 172, 138, 'Itt találkozik minden adat, a saját Google fiókodban.'], ['Des oldal', 172, 242, 'Ez a felület. A kulcsod nélkül üres.'], ['Értesítés', 286, 242, 'Hétfőn 11 órakor a heti lényeg.']];
+    ['Claude', 58, 138, 'Délelőtt áthozza az éjszakádat, hétfőn tanácsot ír.'], ['Des tábla', 172, 138, 'Itt találkozik minden adat, a saját Google fiókodban.'], ['Des oldal', 172, 242, 'Ez a felület. A kulcsod nélkül üres.'], ['Értesítés', 286, 242, 'Hétfőn 11 órakor a heti lényeg.']];
   const v = ['M58 52V120', 'M172 52V120', 'M104 138H126', 'M172 156V224', 'M200 156Q286 170 286 224'];
   d.innerHTML = `<svg class="ut" viewBox="0 0 344 270">${v.map((x, i) => `<path id="v${i}" d="${x}" fill="none" stroke="#555555"/><circle r="3" fill="#e8a010"><animateMotion dur="${2.2 + i * .25}s" repeatCount="indefinite" path="${x}"/></circle>`).join('')}${p.map((x, i) => `<g role="button" tabindex="0" aria-label="${x[0]}"><rect class="cs" x="${x[1] - 47}" y="${x[2] - 20}" width="94" height="40" rx="3"/><text x="${x[1]}" y="${x[2] + 5}">${x[0]}</text></g>`).join('')}</svg><p class="mond" style="min-height:46px;margin:14px 0 0;text-align:center"></p>`;
   $$('g[role=button]', d).forEach((g, i) => { const f = () => { g.classList.add('volt'); $('.mond', d).textContent = p[i][3]; jel('ut', i); }; g.onclick = f; g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }; });

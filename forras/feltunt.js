@@ -58,6 +58,11 @@ function felfedez() {
   if (!ut) return A.felf = F;
   const ora = x => x.fel % 1440, med = (l, f) => kozep(l.map(f)), nv = x => HET[nap(x.nap).getUTCDay()], het = x => nap(x.nap).getUTCDay(), t = ma();
 
+  biztos(() => { /* lejáratok: a havi figyelő a teljes listát írja, "Mi | ÉÉÉÉ-HH-NN | teendő". A legfrissebb lista számít */
+    const M = A.msg.filter(m => m.tema === 'lejárat'), u = M.map(m => m.nap).sort().pop(), L = M.filter(m => m.nap === u && !m.kesz).map(m => { const r = m.szoveg.split('|').map(q => q.trim()); return {m, mi: r[0], nap: iso(r[1] || ''), mit: r[2] || ''}; }).filter(x => x.nap && kul(t, x.nap) >= -30 && kul(t, x.nap) <= 60).sort((a, b) => a.nap < b.nap ? -1 : 1); if (!L.length) return;
+    const e = L[0], mikor = x => { const n = kul(t, x.nap); return n < 0 ? 'lejárt' : n ? `még ${n} nap` : 'ma jár le'; }, dat = x => HOSSZU[nap(x.nap).getUTCMonth()] + ' ' + nap(x.nap).getUTCDate() + '.';
+    add({id: 'lejar', nev: 'Hamarosan lejár', sor: L.length > 1 ? `Hamarosan lejár, ${L.length} dolog` : `Lejár: ${e.mi}`, ertek: mikor(e), mondat: `${e.mi}: ${dat(e)}, ${mikor(e)}.`, rajz: '', html: L.map((x, i) => `<div class="erk"><span>${h(x.mi)}<br><span class="h">${dat(x)}${x.mit ? ', ' + h(x.mit) : ''}</span></span><b class="${kul(t, x.nap) < 15 ? 'sarga' : ''}">${mikor(x)}</b><button class="pipal" data-l="${i}" aria-label="${h(x.mi)} elintézve"></button></div>`).join(''), resz: ['A körre bökve elintézettnek jelölöd. Minden hónap elején frissül.'], lej: L, jegy: 'lej:' + L.map(x => x.mi + x.nap + (kul(t, x.nap) < 15 ? '!' : '')).join(), suly: 99});
+  });
   biztos(() => { /* új irány */
     const I = iranyok(), be = I.filter(x => x.be); if (!be.length) return;
     const e = be[0], l = e.l.slice(-70), s = simit(l.map(x => x.v), 7).slice(6), tobbi = I.filter(x => x !== e && (x.be || Math.abs(x.z) >= 2.5));
@@ -134,6 +139,7 @@ B['Ami feltűnt'] = function (e) {
       (x.valaszt ? KIS.map(k => `<button class="gomb kisg">${h(k)}</button>`).join('') + '<p class="h">Ma indul, és hét éjszaka múlva itt lesz az eredmény.</p>' : x.fut ? `<button class="link kisv">${x.veg ? 'Lezárom, jöhet új' : 'Abbahagyom'}</button>` : ''));
     const p = $('.felugro', e); p.style.top = szor(document.body.classList.contains('jatek') ? 50 : g.offsetTop - 60, 8, Math.max(8, e.offsetHeight - p.offsetHeight - 8)) + 'px'; const magas = p.offsetHeight > innerHeight - 112; if (magas) p.style.scrollMargin = '14px'; p.scrollIntoView({block: magas ? 'start' : 'nearest', behavior: lassu() ? 'auto' : 'smooth'});
     $$('.kisg', p).forEach(b => b.onclick = async () => { if (document.body.classList.contains('jatek')) return; $$('.kisg', p).forEach(z => z.disabled = true); if (await kuld({mit: 'jegyzet', tema: 'kísérlet', szoveg: b.textContent})) szolj('Elindult. Hét éjszaka múlva itt az eredmény.'); else $$('.kisg', p).forEach(z => z.disabled = false); });
+    $$('.pipal', p).forEach(b => b.onclick = async () => { const m = x.lej[+b.dataset.l].m; if (document.body.classList.contains('jatek')) return; b.disabled = true; if (!await kuld({mit: 'kesz', mikor: m.mikor, tema: 'lejárat', szoveg: m.szoveg})) b.disabled = false; });
     const v = $('.kisv', p); if (v) v.onclick = async () => { v.disabled = true; if (!await kuld({mit: 'kesz', mikor: x.fut.mikor, tema: 'kísérlet', szoveg: x.fut.szoveg})) v.disabled = false; };
     jel('feltunt', x.id);
   });
