@@ -339,7 +339,7 @@ function jegyzetek() {
   if (a.a === 2) { const n = Math.floor((most - 735) / 30) + 1; baj.push([1, 'A mai éjszakád még nem jött meg. ' + (n > 5 ? 'Most megy az utolsó próba.' : `Újra megnézem kb. ${op(735 + n * 30)}-kor${n === 5 ? ', ez az utolsó próba' : `, még ${6 - n} próba van`}.`)]); }
   if (a.a === 3) baj.push(a.kell === t ? [2, 'A mai éjszakád nem jött meg, holnap 12:15-kor pótlódik. Addig nyisd meg a Garmin appot, hogy az órád szinkronizáljon.'] : [2, `Hiányzik az éjszakád (${rovid(a.kell)}), ${most < 735 ? 'ma' : 'holnap'} 12:15-kor pótlódik.`]);
   if (k.a === 3) baj.push([k.kell === teg && most < 720 ? 1 : 2, `A képernyőidő (${rovid(k.kell)}) még nem jött meg.` + (k.kell !== teg ? '' : most < 720 ? ' A telefonod küldi, miután feloldottad.' : ' Indítsd el kézzel a Képernyőidő parancsot.')]);
-  if (he.a === 2) baj.push([1, 'A heti értékelés még várja az adatokat. A 11:00-s értesítés ezért a múlt heti mondatot hozza.']);
+  if (he.a === 2) baj.push([1, 'A heti értékelés még várja az adatokat, félóránként újra megnézem.']);
   if (he.a === 3) baj.push([2, he.kell === t ? 'A heti értékelés ma nem készült el.' : `A heti értékelés (${rovid(he.kell)}) elmaradt.`]);
   if (a.a < 2 && a.nap < t && most < 735) info.push('A mai éjszakád 12:15-kor jön.');
   if (k.a < 3 && k.nap < teg && most < 540) info.push('A tegnapi képernyőidő 9:00 után jön.');
