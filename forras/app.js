@@ -60,7 +60,7 @@ const ert = s => String(s).includes(':') ? perc(s) : +s;
 
 /* ---------- blokkok ---------- */
 const FAZ = [['Mély', '--mely'], ['Könnyű', '--konnyu'], ['REM', '--rem'], ['Ébrenlét', '--ebren']];
-const TKAT = [['kozossegi', 'közösségi', 'var(--b)'], ['video', 'videó', '#a4a9b3'], ['jatek', 'játék', '#6c7480'], ['egyeb', 'egyéb', '#3b414b']];
+const TKAT = [['kozossegi', 'közösségi', 'var(--b)'], ['video', 'videó', '#a9a9a9'], ['jatek', 'játék', '#737373'], ['egyeb', 'egyéb', '#464646']];
 const MIN = [['Gyenge', '#a85c3a'], ['Közepes', '#c98030'], ['Jó', '#e0b440'], ['Nagyon jó', '#c0c268']];
 const ivelt = (a, zar, k) => { const n = a.length, g = i => zar ? a[(i + n) % n] : a[szor(i, 0, n - 1)], f = v => v.toFixed(1); let s = 'M' + a[0].map(f).join(' '); for (let i = 0; i < (zar ? n : n - 1); i++) { const A0 = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); s += `C${f(b[0] + (c[0] - A0[0]) / k)} ${f(b[1] + (c[1] - A0[1]) / k)} ${f(c[0] - (d[0] - b[0]) / k)} ${f(c[1] - (d[1] - b[1]) / k)} ${f(c[0])} ${f(c[1])}`; } return s + (zar ? 'Z' : ''); };
 let nyitva = null;
@@ -99,12 +99,12 @@ const B = {
     const P = szempontok(); if (!P) { e.innerHTML = fejlec('Heti összesítő') + ures('Még gyűlik hozzá az adat.'); return; }
     const E = szempontok(1), sc = P.map(p => p[3].filter(d => d[2]).length), pt = (i, r) => { const a = (i * 60 - 90) * Math.PI / 180; return [175 + Math.cos(a) * r, 146 + Math.sin(a) * r]; };
     const arany = p => p[3].filter(d => d[2]).length / p[3].length, al = X => X.map((p, i) => pt(i, 22 + arany(p) * 90)), ut = p => 'M' + p.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z', ossz = X => Math.round(atl(X.map(arany)) * 100) + '%', pp = al(P);
-    let s = `<circle cx="175" cy="146" r="112" fill="none" stroke="#ffffff33"/>${E ? `<path class="uv" d="${ut(al(E))}" fill="none" stroke="#6f7683" stroke-width="1.6" stroke-linejoin="round"/>` : ''}<g class="uv most"><path d="${ut(pp)}" fill="#fff" fill-opacity=".045" stroke="#f0ac22" stroke-width="2.4" stroke-linejoin="round"/>${pp.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="#fff"/>`).join('')}</g>`;
+    let s = `<circle cx="175" cy="146" r="112" fill="none" stroke="#ffffff33"/>${E ? `<path class="uv" d="${ut(al(E))}" fill="none" stroke="#757575" stroke-width="1.6" stroke-linejoin="round"/>` : ''}<g class="uv most"><path d="${ut(pp)}" fill="#fff" fill-opacity=".045" stroke="#f0ac22" stroke-width="2.4" stroke-linejoin="round"/>${pp.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="#fff"/>`).join('')}</g>`;
     P.forEach((p, i) => {
       const l = pt(i, 124), an = i % 3 === 0 ? 'middle' : i < 3 ? 'start' : 'end', dy = i === 0 ? -20 : i === 3 ? 16 : -2;
-      s += `<g role="button" tabindex="0" data-i="${i}" aria-label="${p[0]}, ${sc[i]} nap"><rect x="${an === 'middle' ? 115 : an === 'start' ? l[0] - 8 : -20}" y="${l[1] + dy - 20}" width="${an === 'middle' ? 120 : an === 'start' ? 368 - l[0] : l[0] + 28}" height="48" fill="transparent"/><text x="${l[0]}" y="${l[1] + dy}" text-anchor="${an}" fill="#aeb3bd" font-size="12">${p[0]}</text><text class="szam" x="${l[0]}" y="${l[1] + dy + 17}" text-anchor="${an}" fill="${sc[i] < 3 ? '#8b919b' : '#f4f1ea'}" font-size="15">${sc[i]} nap</text></g>`;
+      s += `<g role="button" tabindex="0" data-i="${i}" aria-label="${p[0]}, ${sc[i]} nap"><rect x="${an === 'middle' ? 115 : an === 'start' ? l[0] - 8 : -20}" y="${l[1] + dy - 20}" width="${an === 'middle' ? 120 : an === 'start' ? 368 - l[0] : l[0] + 28}" height="48" fill="transparent"/><text x="${l[0]}" y="${l[1] + dy}" text-anchor="${an}" fill="#b3b3b3" font-size="12">${p[0]}</text><text class="szam" x="${l[0]}" y="${l[1] + dy + 17}" text-anchor="${an}" fill="${sc[i] < 3 ? '#909090' : '#f4f1ea'}" font-size="15">${sc[i]} nap</text></g>`;
     });
-    e.innerHTML = fejlec('Heti összesítő', '<span class="h">minél nagyobb, annál jobb</span>') + `<svg class="forma" viewBox="-20 -14 390 322">${s}</svg><div class="jel h kozepre"><span style="--c:#f0ac22">ez a hét ${ossz(P)}</span>${E ? `<span style="--c:#6f7683">múlt hét ${ossz(E)}</span>` : ''}</div>`;
+    e.innerHTML = fejlec('Heti összesítő', '<span class="h">minél nagyobb, annál jobb</span>') + `<svg class="forma" viewBox="-20 -14 390 322">${s}</svg><div class="jel h kozepre"><span style="--c:#f0ac22">ez a hét ${ossz(P)}</span>${E ? `<span style="--c:#757575">múlt hét ${ossz(E)}</span>` : ''}</div>`;
     bokes(e, 'g[data-i]', (g, i) => {
       const p = P[i];
       felugro(e, `<div class="h">${p[1]}</div><div class="kozep sarga" style="margin-top:6px">${p[3].length}-ből ${sc[i]}</div><div class="hetnap">${p[3].map(d => `<div class="${d[2] ? 'jo' : ''}"><i></i><b>${d[1]}</b><span class="h">${d[0]}</span></div>`).join('')}</div><p>${p[2]}</p>`);
@@ -166,10 +166,10 @@ const B = {
     const rajz = i => {
       g.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
       const v = mind[mind.length - 1].nap; l = mind.filter(x => kul(x.nap, v) < ny[i]); elso = l[0].nap; hossz = kul(elso, v) + 1; w = 304 / hossz;
-      let o = ''; for (let m = F; m <= 2160; m += 240) o += `<path d="M44 ${y(m)}H350" stroke="#ffffff14"/><text x="34" y="${y(m) + 4}" text-anchor="end" fill="#979da7" font-size="12">${oraki(m)}</text>`;
+      let o = ''; for (let m = F; m <= 2160; m += 240) o += `<path d="M44 ${y(m)}H350" stroke="#ffffff14"/><text x="34" y="${y(m) + 4}" text-anchor="end" fill="#9c9c9c" font-size="12">${oraki(m)}</text>`;
       const al = ivelt.bind(null), mo = k => al(l.map((x, j) => [qx(x), y(atl(l.slice(Math.max(0, j - 3), j + 4).map(z => z[k])))]), 0, 6);
       const ip = ID ? `M44 ${y(ID[0])}H350M44 ${y(ID[1])}H350` : '', at = mo('el') + mo('fel'), kp = l[Math.floor((l.length - 1) / 2)].nap;
-      T.innerHTML = `<svg viewBox="0 0 350 214" role="img" aria-label="Elalvás és ébredés, ${l.length} éjszaka">${o}<g stroke-width="${szor(w * .55, .9, 5.5)}" stroke-linecap="${w > 3 ? 'round' : 'butt'}">${l.map(x => `<path class="e" d="M${qx(x)} ${y(x.el)}V${y(x.fel)}" stroke="${x.min == null ? '#4a505a' : MIN[x.min][1]}"/>`).join('')}</g><g fill="none"><path d="${ip}${at}" stroke="#0a0b0e" stroke-width="3.5" opacity=".7"/><path d="${ip}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5"/><path d="${at}" stroke="#fff" stroke-width="1.5"/></g><g fill="#979da7" font-size="12">${[[46, elso, 'start'], [szor(46 + (kul(elso, kp) + .5) * w, 130, 266), kp, 'middle'], [350, v, 'end']].map(q => `<text x="${q[0]}" y="211" text-anchor="${q[2]}">${rovid(q[1])}</text>`).join('')}</g></svg>`;
+      T.innerHTML = `<svg viewBox="0 0 350 214" role="img" aria-label="Elalvás és ébredés, ${l.length} éjszaka">${o}<g stroke-width="${szor(w * .55, .9, 5.5)}" stroke-linecap="${w > 3 ? 'round' : 'butt'}">${l.map(x => `<path class="e" d="M${qx(x)} ${y(x.el)}V${y(x.fel)}" stroke="${x.min == null ? '#555555' : MIN[x.min][1]}"/>`).join('')}</g><g fill="none"><path d="${ip}${at}" stroke="#171717" stroke-width="3.5" opacity=".7"/><path d="${ip}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5"/><path d="${at}" stroke="#fff" stroke-width="1.5"/></g><g fill="#9c9c9c" font-size="12">${[[46, elso, 'start'], [szor(46 + (kul(elso, kp) + .5) * w, 130, 266), kp, 'middle'], [350, v, 'end']].map(q => `<text x="${q[0]}" y="211" text-anchor="${q[2]}">${rovid(q[1])}</text>`).join('')}</g></svg>`;
     };
     g.forEach((b, i) => b.onclick = () => { rajz(i); jel('tav'); });
     const elt = (v, i) => { const d = v - i; return Math.abs(d) <= 10 ? 'pont az ideális időben' : (Math.abs(d) < 60 ? Math.round(Math.abs(d)) + ' perccel' : op(Math.abs(d)) + ' órával') + (d > 0 ? ' később' : ' korábban') + ' az ideálisnál'; };
@@ -201,8 +201,8 @@ const B = {
     const an = Math.PI * (1 - p), x = 172 + Math.cos(an) * 150, y = 118 - Math.sin(an) * 100, hossz = (f.le - f.fel) / 6e4, v = Math.round((f.le - f.fel - (t.le - t.fel)) / 1000);
     const hold = ((most - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853 % 1 + 1) % 1, r = 11, k = Math.cos(hold * 2 * Math.PI) * r;
     const nev = ['újhold', 'növő sarló', 'első negyed', 'növő hold', 'telihold', 'fogyó hold', 'utolsó negyed', 'fogyó sarló'][Math.round(hold * 8) % 8];
-    e.innerHTML = fejlec('Fény', '<span class="h">Budapest</span>') + `<svg viewBox="0 0 344 132" style="width:100%;height:auto" role="img" aria-label="A nap útja"><path d="M22 118A150 100 0 0 1 322 118" fill="none" stroke="#4a505a" stroke-dasharray="2 5"/>${fent ? `<path d="M22 118A150 100 0 0 1 ${x} ${y}" fill="none" stroke="#e8a010" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#e8a010"/>` : ''}<path d="M0 118H344" stroke="#4a505a"/>
-      <g transform="translate(172,86)"><circle r="${r}" fill="#25282e" stroke="#666d79"/><path d="M0 ${-r}A${r} ${r} 0 0 ${hold < .5 ? 1 : 0} 0 ${r}A${Math.abs(k)} ${r} 0 0 ${(k > 0) === (hold < .5) ? 0 : 1} 0 ${-r}" fill="#f4f1ea"/></g></svg>
+    e.innerHTML = fejlec('Fény', '<span class="h">Budapest</span>') + `<svg viewBox="0 0 344 132" style="width:100%;height:auto" role="img" aria-label="A nap útja"><path d="M22 118A150 100 0 0 1 322 118" fill="none" stroke="#555555" stroke-dasharray="2 5"/>${fent ? `<path d="M22 118A150 100 0 0 1 ${x} ${y}" fill="none" stroke="#e8a010" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#e8a010"/>` : ''}<path d="M0 118H344" stroke="#555555"/>
+      <g transform="translate(172,86)"><circle r="${r}" fill="#313131" stroke="#6c6c6c"/><path d="M0 ${-r}A${r} ${r} 0 0 ${hold < .5 ? 1 : 0} 0 ${r}A${Math.abs(k)} ${r} 0 0 ${(k > 0) === (hold < .5) ? 0 : 1} 0 ${-r}" fill="#f4f1ea"/></g></svg>
       <div class="ket" style="margin-top:10px"><div><div class="kozep">${ora(f.fel)}</div><div class="h">napkelte</div></div><div style="text-align:right"><div class="kozep">${ora(f.le)}</div><div class="h">napnyugta</div></div></div>
       <div class="h" style="margin-top:14px">${fent ? 'Még ' + op((f.le - most) / 6e4) + ' világos van. ' : ''}A nappal ${op(hossz)} hosszú, tegnaphoz képest ${v >= 0 ? '+' : '\u2212'}${op(Math.abs(v))} perc. ${nev[0].toUpperCase() + nev.slice(1)}.</div>`;
   },
@@ -324,7 +324,7 @@ function osszMozog(be) {
   const o = {duration: be ? 420 : 360, easing: 'cubic-bezier(.3,1,.35,1)', fill: 'both'}, ir = be ? 'reverse' : 'normal';
   p.animate(kf, Object.assign({}, o, be ? {direction: ir, easing: 'cubic-bezier(.65,0,.7,0)'} : {}));
   [$('.osszt', O), $('.zar', O)].forEach(x => x.animate(be ? [{opacity: 0}, {opacity: 0, offset: .45}, {opacity: 1}] : [{opacity: 1}, {opacity: 0, offset: .35}, {opacity: 0}], o));
-  return O.animate(be ? [{backgroundColor: '#0c0d1000'}, {backgroundColor: '#0c0d10b8'}] : [{backgroundColor: '#0c0d10b8'}, {backgroundColor: '#0c0d1000'}], o).finished;
+  return O.animate(be ? [{backgroundColor: '#0f0f0f00'}, {backgroundColor: '#0f0f0fb8'}] : [{backgroundColor: '#0f0f0fb8'}, {backgroundColor: '#0f0f0f00'}], o).finished;
 }
 /* magától naponta az első megnyitáskor és új heti üzenetnél, a fejlécre bökve bármikor */
 function osszNyit(kezzel) {
