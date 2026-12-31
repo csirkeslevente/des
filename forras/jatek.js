@@ -1,10 +1,10 @@
 /* ---------- bemutató, tíz lépés ---------- */
 const ALL = [
   {n: 'Heti összesítő', c: 'Heti összesítő', s: 'Az egész heted egyetlen formában.', h: 'Minél több nap sikerült, annál messzebbre ér. A szürke vonal a múlt heted.', f: 'Bökj két szempontra', j: 'forma', db: 2},
-  {n: 'Alvás', c: 'Alvás', s: 'A gyűrű a heti átlagod, fázisokra bontva.', h: 'Alatta az utolsó 30 éjszakád, sárgával ez a hét.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
-  {n: 'Képernyőidő', c: 'Képernyőidő', s: 'Minden oszlop egy nap, színekre bontva.', h: 'A legutóbbi nap kiugrik. A szaggatott vonal a közösségi kereted.', f: 'Bökj két napra', j: 'nap', db: 2},
+  {n: 'Alvás', c: 'Alvás', s: 'A gyűrű a heti átlagod, fázisokra bontva.', h: 'Alul az utolsó 30 éjszakád. Húzd végig rajtuk az ujjad, és a gyűrű mutatja.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
+  {n: 'Képernyőidő', c: 'Képernyőidő', s: 'Minden oszlop egy nap, színekre bontva.', h: 'Az ujjadat végighúzva is válogathatsz. A szaggatott vonal a közösségi kereted.', f: 'Bökj két napra', j: 'nap', db: 2},
   {n: 'Tanács', c: 'Tanács', s: 'Hetente legfeljebb két konkrét lépés.', h: 'Az összefoglalóban is ott van, ezért ez a rész alapból ki van kapcsolva.'},
-  {n: 'Alvástérkép', c: 'Alvástérkép', s: 'Egy vonal egy éjszaka, a színe mutatja, milyen volt.', h: 'Szaggatott az ideális időd, folytonos a te átlagod. A kettő közötti rés a csúszásod.', f: 'Bökj egy éjszakára', j: 'terkep'},
+  {n: 'Alvástérkép', c: 'Alvástérkép', s: 'Egy vonal egy éjszaka, a színe mutatja, milyen volt.', h: 'Húzás közben fent látod, mikor aludtál el és mikor keltél. Szaggatott az ideális időd.', f: 'Húzd végig rajta az ujjad', j: 'terkep'},
   {n: 'Korábbi bejegyzések', c: 'Napló', s: 'Minden régi hét megmarad.', h: 'Csukva van, hogy ne legyen útban.', f: 'Nyisd ki', j: 'nyit'},
   {raktar: 1, c: 'Raktár', s: 'Három további rész vár kikapcsolva.', h: 'Csak akkor kerülnek az oldalra, ha bekapcsolod őket.', f: 'Nézd meg mindhármat', j: 'raktar', db: 3},
   {rend: 1, c: 'Rendezés', s: 'Az oldal a tiéd: húzd, kapcsold, bővítsd.', h: 'Az oldal alján mindig ott a gomb. Mentés után a Des tábla is átáll.', f: 'Nyisd meg, és próbálj ki egy kapcsolót vagy húzást', j: 'rend'},
@@ -114,7 +114,7 @@ async function ujabb() {
   } catch (x) {}
 }
 ujabb();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) ujabb(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ujabb(); if (A && $('main', oldal)) ujra(); } });
 
 /* ---------- indulás ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && kulcs && A && !document.body.classList.contains('jatek')) tolt(); });

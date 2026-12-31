@@ -42,11 +42,12 @@ svg.forma{width:100%;height:auto;overflow:visible}
 .ket .nagy+.h{margin-top:6px}
 .osz{display:flex;position:relative;gap:7px;height:190px;margin-top:26px}
 .osz em{position:absolute;z-index:1;left:0;right:0;border-top:1px dashed #ffffffb3;pointer-events:none}
-.osz button:not(:last-child) span{opacity:.46}
+.osz button:not(:last-child) span,.osz.valaszt button:not(.kiv) span{opacity:.46}
+.osz.valaszt button:not(.kiv) span{opacity:.28}
+.osz.valaszt button.kiv span{opacity:1}
 .osz button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end}
 .osz span{width:100%;display:flex;flex-direction:column;gap:1.5px;border-radius:5px;overflow:hidden}
 .osz i{min-height:0}
-.osz button:active{opacity:.6}
 .tengely{display:flex;gap:7px;margin:8px 0 12px}
 .tengely span{flex:1;text-align:center;font-size:12px;line-height:1;color:var(--hal);min-width:0}
 .jel{display:flex;justify-content:space-between;margin-top:10px}
@@ -83,6 +84,18 @@ svg.forma{width:100%;height:auto;overflow:visible}
 .csik{display:flex;align-items:flex-end;gap:3px;height:52px;margin-top:26px}
 .csik i{flex:1;border-radius:1.5px;background:#3f3f3f}
 .csik i.most{background:var(--b)}
+.csik.valaszt i{opacity:.4}
+.csik.valaszt i.kiv{opacity:1;background:var(--sz)}
+.fazisok .sav{display:block;position:relative;height:3px;margin:13px 12px 2px;border-radius:2px;background:#ffffff1c}
+.sav s{position:absolute;top:0;bottom:0;border-radius:2px;background:#ffffff66}
+.sav u{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--sz);box-shadow:0 0 0 3px var(--bg);transition:left .18s ease-out}
+.appok{margin-top:22px}
+.appok .app{border-top:0;min-height:32px}
+.terkep{margin-top:18px}
+/* húzható diagram */
+.huzos{position:relative;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.huzos:after{content:"";position:absolute;inset:-14px 0}
+.osz.huzos:after{inset:0 0 -26px}
 .csikd{display:flex;justify-content:space-between;margin-top:7px}
 .kozepre{justify-content:center;gap:26px;margin-top:14px}
 .uv{transform-box:view-box;transform-origin:175px 146px}
@@ -94,8 +107,9 @@ svg.forma{width:100%;height:auto;overflow:visible}
 
 /* térkép */
 .valt{display:flex;gap:14px}
-.valt button{color:var(--hal);font:12px/1 var(--kerek);padding:8px 0;margin:-8px 0;border-bottom:1px solid transparent}
+.valt button{white-space:nowrap;color:var(--hal);font:12px/1 var(--kerek);padding:8px 0;margin:-8px 0;border-bottom:1px solid transparent}
 .valt button[aria-pressed=true]{color:var(--sz);border-color:var(--b)}
+.ket .h{white-space:nowrap}
 .ket{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .terkep{cursor:pointer}
 .terkep svg{width:100%;height:auto;margin:4px 0 0}
@@ -205,11 +219,12 @@ button.lenyeg i{flex:none;width:9px;height:9px;margin:-5px 5px 0 0;border:solid 
 .ote p{margin:6px 0 0;font-weight:500}
 @media (prefers-reduced-transparency:reduce){.felugro:before,.toast:before,.kartya:before,.osszp:before,.lap:not(.cim){background:#313131;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
-/* egyetlen mozgás, a nap első megnyitásakor */
+/* egyetlen mozgás, minden megnyitáskor */
 .var .uv{transform:scale(.55);opacity:0}
 .iv{transform-box:view-box;transform-origin:90px 90px;transform:rotate(-90deg)}
 .var .iv{opacity:0;transform:rotate(-210deg)}
-.var .osz button span{transform:scaleY(0)}
-.osz button span{transform-origin:50% 100%}
-.indul .uv,.indul .iv,.indul .osz button span{transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .5s}
+.var .osz button span,.var .csik i{transform:scaleY(0)}
+.var .terkep .e{opacity:0}
+.osz button span,.csik i{transform-origin:50% 100%}
+.indul .uv,.indul .iv,.indul .osz button span,.indul .csik i,.indul .terkep .e{transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .5s}
 .indul .uv.most{transition-delay:.14s}
