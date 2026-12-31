@@ -9,7 +9,7 @@ html=f'''<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Des">
-<meta name="theme-color" content="#121317">
+<meta name="theme-color" content="#0a0b0e">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
