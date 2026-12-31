@@ -1,17 +1,16 @@
-/* ---------- bemutató, tíz lépés ---------- */
+/* ---------- bemutató, kilenc lépés ---------- */
 const ALL = [
-  {n: 'Heti összesítő', c: 'Heti összesítő', s: 'Az egész heted egyetlen formában.', h: 'Minél több nap sikerült, annál messzebbre ér. A szürke vonal a múlt heted.', f: 'Bökj két szempontra', j: 'forma', db: 2},
-  {n: 'Alvás', c: 'Alvás', s: 'A gyűrű a heti átlagod, fázisokra bontva.', h: 'Alul az utolsó 30 éjszakád. Húzd végig rajtuk az ujjad, és a gyűrű mutatja.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
-  {n: 'Képernyőidő', c: 'Képernyőidő', s: 'Minden oszlop egy nap, színekre bontva.', h: 'Az ujjadat végighúzva is válogathatsz. A szaggatott vonal a közösségi kereted.', f: 'Bökj két napra', j: 'nap', db: 2},
-  {n: 'Tanács', c: 'Tanács', s: 'Hetente legfeljebb két konkrét lépés.', h: 'Az összefoglalóban is ott van, ezért ez a rész alapból ki van kapcsolva.'},
-  {n: 'Alvástérkép', c: 'Alvástérkép', s: 'Egy vonal egy éjszaka, a színe mutatja, milyen volt.', h: 'Húzás közben fent látod, mikor aludtál el és mikor keltél. Szaggatott az ideális időd.', f: 'Húzd végig rajta az ujjad', j: 'terkep'},
-  {n: 'Korábbi bejegyzések', c: 'Napló', s: 'Minden régi hét megmarad.', h: 'Csukva van, hogy ne legyen útban.', f: 'Nyisd ki', j: 'nyit'},
-  {raktar: 1, c: 'Raktár', s: 'Három további rész vár kikapcsolva.', h: 'Csak akkor kerülnek az oldalra, ha bekapcsolod őket.', f: 'Nézd meg mindhármat', j: 'raktar', db: 3},
-  {rend: 1, c: 'Rendezés', s: 'Az oldal a tiéd: húzd, kapcsold, bővítsd.', h: 'Az oldal alján mindig ott a gomb. Mentés után a Des tábla is átáll.', f: 'Nyisd meg, és próbálj ki egy kapcsolót vagy húzást', j: 'rend'},
+  {ossz: 1, c: 'Összefoglaló', s: 'Naponta egyszer magától kinyílik.', h: 'Elöl az utolsó éjszakád, alatta csak az, ami figyelmet kér. Bezárva a fejlécbe megy össze.', f: 'Bökj egy sorra', j: 'sor'},
+  {n: 'Heti összesítő', c: 'Heti összesítő', s: 'Öt dolog, amin te tudsz alakítani.', h: 'Minél messzebbre ér, annál több nap sikerült. A szürke vonal a múlt heted, a kipihentség az eredmény.', f: 'Bökj két pontra', j: 'forma', db: 2},
+  {n: 'Alvás', c: 'Alvás', s: 'Az utolsó 7 éjszakád átlaga.', h: 'Alul az utolsó 30 éjszakád. Húzd végig rajtuk az ujjad, és a gyűrű mutatja.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
+  {n: 'Képernyőidő', c: 'Képernyőidő', s: 'Minden oszlop egy nap, színekre bontva.', h: 'Az eszközök, például a Waze, külön vannak. A szaggatott vonal a közösségi kereted.', f: 'Bökj két napra', j: 'nap', db: 2},
+  {n: 'Alvástérkép', c: 'Alvástérkép', s: 'Egy vonal egy éjszaka, a színe mutatja, milyen volt.', h: 'A pontozott rész fölötte: ennyivel előbb kellett volna lefeküdni.', f: 'Húzd végig rajta az ujjad', j: 'terkep'},
+  {raktar: 1, c: 'Raktár', s: 'Öt további rész vár kikapcsolva.', h: 'Csak akkor kerülnek az oldalra, ha bekapcsolod őket.', f: 'Nézz meg hármat', j: 'raktar', db: 3},
+  {rend: 1, c: 'Rendezés', s: 'Az oldal a tiéd: húzd, kapcsold, bővítsd.', h: 'Mellette a Célok gomb: mi mennyi, és miért ennyi.', f: 'Nyisd meg, és próbálj ki egy kapcsolót vagy húzást', j: 'rend'},
   {ert: 1, c: 'Értesítés', s: 'Hétfőn 11 órakor szól a telefonod.', h: 'A Parancsok app hozza, amint az időzítést beállítottad. A Claude app nem zavar.', f: 'Bökj az értesítésre', j: 'ert'},
-  {ut: 1, c: 'A gépház', s: 'Az adat magától jön. A te dolgod: ránézni.', h: 'Ha új blokkot vagy más kinézetet szeretnél, írd meg Claude-nak.', f: 'Bökj meg három pontot', j: 'ut', db: 3}
+  {ut: 1, c: 'A gépház', s: 'Az adat magától jön. A te dolgod: ránézni.', h: 'Ha új részt vagy más kinézetet szeretnél, írd meg Claude-nak.', f: 'Bökj meg három pontot', j: 'ut', db: 3}
 ];
-const PT = [[6, 40], [36, 14], [74, 26], [108, 8], [146, 20], [182, 10], [214, 34], [190, 50], [150, 42], [56, 46]];
+const PT = [[6, 40], [36, 14], [74, 26], [108, 8], [146, 20], [182, 10], [214, 34], [176, 50], [84, 46]];
 const vonal = (p, zar) => p.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join('') + (zar ? 'Z' : '');
 let J = null;
 
@@ -20,7 +19,7 @@ function cimlap() {
   const all = tar.be('desJatek'), i = all && all !== 'kesz' ? +all : 0, nagy = PT.map(p => [28 + p[0] * 1.54, 90 + p[1] * 5.6]);
   let szint = ''; for (let k = 0; k < 9; k++) { const r = 60 + k * 44; szint += `<path d="M${200 - r} 260C${200 - r} ${260 - r * .8} ${170 + k * 9} ${240 - r} ${205 + r * .8} ${250 - r * .55}S${230 + r} ${300 + r * .5} ${210 + r * .3} ${270 + r}S${200 - r} ${280 + r * .7} ${200 - r} 260Z"/>`; }
   l.innerHTML = `<svg class="hatter" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="#313131">${szint}</g><path class="rajzol" pathLength="1" d="${vonal(nagy, 1)}" fill="none" stroke="#e8a010" stroke-width="1.5"/>${nagy.map((p, k) => `<g class="pont" style="animation-delay:${.3 + k * .27}s"><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#171717" stroke="#e8a010" stroke-width="1.5"/><circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="#e8a010"/></g>`).join('')}</svg>
-    <h1>DES</h1><div style="position:relative;font-size:17px">Nézd végig tíz lépésben.</div><div class="h" style="position:relative;margin-top:4px">Nagyjából három perc. Bármikor kiszállhatsz.</div>
+    <h1>DES</h1><div style="position:relative;font-size:17px">Nézd végig kilenc lépésben.</div><div class="h" style="position:relative;margin-top:4px">Nagyjából három perc. Bármikor kiszállhatsz.</div>
     <div class="gombok">${i ? `<button class="gomb fo">Folytatás, ${i + 1}. lépés</button><button class="gomb">Új játék</button>` : '<button class="gomb fo">Új játék</button>'}<button class="link" style="text-align:center">${all === 'kesz' ? 'Vissza' : 'Kihagyom'}</button></div>`;
   const g = $$('.gomb', l), megy = k => { l.remove(); jatek(k); };
   if (i) { g[0].onclick = () => megy(i); g[1].onclick = () => megy(0); } else g[0].onclick = () => megy(0);
@@ -64,14 +63,15 @@ function allas() {
     if (e) { e.classList.add('cel'); requestAnimationFrame(() => e.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'})); return; }
   }
   const s = document.createElement('div'); s.className = 'szin'; const d = document.createElement('div'); s.append(d); document.body.append(s);
-  if (a.raktar) raktarSzin(d); else if (a.rend) rendSzin(d); else if (a.ert) ertSzin(d); else if (a.ut) utSzin(d);
+  if (a.ossz) osszSzin(d); else if (a.raktar) raktarSzin(d); else if (a.rend) rendSzin(d); else if (a.ert) ertSzin(d); else if (a.ut) utSzin(d);
 }
+function osszSzin(d) { d.innerHTML = '<div class="osszt" style="padding:0">' + osszBelso() + '</div>'; $$('.osor', d).forEach(b => b.onclick = () => jel('sor')); }
 function raktarSzin(d) {
-  const t = [['Fény', 'Meddig van világos odakint.'], ['Csúcsok', 'A rekordjaid, maguktól.'], ['Jegyzet', 'Gyors sor magadnak.']];
-  d.innerHTML = `<div class="valt" style="gap:22px;margin-bottom:6px">${t.map(x => `<button aria-pressed="false" style="font:500 15px var(--sans);margin:0">${x[0]}</button>`).join('')}</div><div class="hely"><div class="ures h" style="margin-top:14px;padding:60px 16px">Válassz egyet fent.</div></div>`;
+  const t = [['Tanács', 'A hétfői két tanács külön is.', 'szöveg'], ['Napló', 'A régi hetek.', 'szöveg', 'Korábbi bejegyzések'], ['Fény', 'Meddig van világos odakint.', 'rajz'], ['Csúcsok', 'A rekordjaid, maguktól.', 'rajz'], ['Jegyzet', 'Gyors sor magadnak.', 'jegyzet']];
+  d.innerHTML = `<div class="valt" style="gap:0;justify-content:space-between;margin-bottom:6px">${t.map(x => `<button aria-pressed="false" style="font:500 15px var(--sans);margin:0">${x[0]}</button>`).join('')}</div><div class="hely"><div class="ures h" style="margin-top:14px;padding:60px 16px">Válassz egyet fent.</div></div>`;
   const g = $$('.valt button', d);
   g.forEach((b, i) => b.onclick = () => {
-    g.forEach(x => x.setAttribute('aria-pressed', x === b)); const e = blokkEl({nev: t[i][0], tipus: 'jegyzet'}); e.style.pointerEvents = 'none';
+    g.forEach(x => x.setAttribute('aria-pressed', x === b)); const e = blokkEl({nev: t[i][3] || t[i][0], tipus: t[i][2]}); e.style.pointerEvents = 'none';
     const p = document.createElement('p'); p.className = 'h'; p.textContent = t[i][1]; $('.hely', d).replaceChildren(p, e); jel('raktar', i);
   });
 }
@@ -88,8 +88,8 @@ function ertSzin(d) {
   $('.ert2', d).onclick = ev => { ev.currentTarget.classList.toggle('nyit'); jel('ert'); };
 }
 function utSzin(d) {
-  const p = [['Óra', 58, 34, 'A Garmin méri az alvást. Hetente egyszer kerül át.'], ['iPhone', 172, 34, 'Naponta elküldi, melyik app mennyi ideig ment.'],
-    ['Claude', 58, 138, 'Hétfőn 10:30 után számol, és tanácsot ír.'], ['Des tábla', 172, 138, 'Itt találkozik minden adat, a saját Google fiókodban.'], ['Des oldal', 172, 242, 'Ez a felület. A kulcsod nélkül üres.'], ['Értesítés', 286, 242, 'Hétfőn 11 órakor a heti lényeg.']];
+  const p = [['Óra', 58, 34, 'A Garmin méri az alvást, a stresszt és a lépést. Naponta kerül át.'], ['iPhone', 172, 34, 'Naponta elküldi, melyik app mennyi ideig ment.'],
+    ['Claude', 58, 138, 'Délben áthozza az éjszakádat, hétfőn tanácsot ír.'], ['Des tábla', 172, 138, 'Itt találkozik minden adat, a saját Google fiókodban.'], ['Des oldal', 172, 242, 'Ez a felület. A kulcsod nélkül üres.'], ['Értesítés', 286, 242, 'Hétfőn 11 órakor a heti lényeg.']];
   const v = ['M58 52V120', 'M172 52V120', 'M104 138H126', 'M172 156V224', 'M200 156Q286 170 286 224'];
   d.innerHTML = `<svg class="ut" viewBox="0 0 344 270">${v.map((x, i) => `<path id="v${i}" d="${x}" fill="none" stroke="#555555"/><circle r="3" fill="#e8a010"><animateMotion dur="${2.2 + i * .25}s" repeatCount="indefinite" path="${x}"/></circle>`).join('')}${p.map((x, i) => `<g role="button" tabindex="0" aria-label="${x[0]}"><rect class="cs" x="${x[1] - 47}" y="${x[2] - 20}" width="94" height="40" rx="3"/><text x="${x[1]}" y="${x[2] + 5}">${x[0]}</text></g>`).join('')}</svg><p class="mond" style="min-height:46px;margin:14px 0 0;text-align:center"></p>`;
   $$('g[role=button]', d).forEach((g, i) => { const f = () => { g.classList.add('volt'); $('.mond', d).textContent = p[i][3]; jel('ut', i); }; g.onclick = f; g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }; });
