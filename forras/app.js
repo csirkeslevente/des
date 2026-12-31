@@ -57,6 +57,7 @@ function rendez(a) {
   /* utolsó 7 éjszaka és a szokásos sáv, ugyanúgy számolva, mint az alvasprogramban */
   const ut = k.ej.length ? k.ej[k.ej.length - 1].nap : '', ab = (f, a, b) => k.ej.filter(x => x.nap >= a && x.nap <= b).map(f).filter(v => v != null);
   k.het = f => {
+    if (!ut) return null;
     const tol = elottnap(ut, 6), w = ab(f, tol, ut), t = [];
     if (!w.length) return null;
     for (let m = elottnap(tol, 7); m > k.ej[0].nap; m = elottnap(m, 7)) { const a = ab(f, m, elottnap(m, -6)), b = ab(f, elottnap(m, 28), elottnap(m)); if (a.length >= 5 && b.length >= 20) t.push(atl(a) - atl(b)); }
@@ -121,12 +122,12 @@ const csik = l => { const m = Math.max(...l.map(x => x.alvas)), a = Math.min(...
 const celja = () => { const t = ma(); return A.cel.filter(c => /^közösségi/i.test(c.mi) && c.tol <= t && c.ig >= t).pop() || null; };
 
 /* a hét öt szempontja: név, kérdés, szabály, napok [nap, érték, sikerült], miért */
-const orak = p => p % 60 ? op(p) + ' óra' : p / 60 + ' óra';
-const orahoz = p => (p % 60 ? op(p) : p / 60) + ' órához';
+const orak = p => (p % 60 ? op(p) : p / 60) + '\u00a0óra';
+const orahoz = p => (p % 60 ? op(p) : p / 60) + '\u00a0órához';
 const jokell = p => p[0] === 'Mozgás' ? A.joLepes : A.joNap;
 const keret = () => { const c = celja(); return c ? c.hatar : A.kozKeret; };
 const indok = b => (b.sajat ? `<p class="h">${h(b.sajat)}</p>` : '') + (b.kut ? `<p class="h">${h(b.kut)}${b.forras ? ` <a href="${h(b.forras)}" target="_blank" rel="noopener">Forrás</a>` : ''}</p>` : '');
-const ezres = v => String(v).replace(/\B(?=(\d{3})+$)/g, ' ');
+const ezres = v => String(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
 function szempontok(het = 0) {
   const hetb = a => a.slice(-7 * (het + 1), het ? -7 * het : undefined), W = hetb(A.ej), T = hetb(A.tel), N = A.napi.filter(x => x.stressz), L = A.napi.filter(x => x.lepes != null), S = hetb(N), M = hetb(L), kell = het ? 2 : 3;
   if (W.length < 3 || T.length < kell) return null;
@@ -403,7 +404,9 @@ function osszAdat() {
 /* az összefoglaló belseje, a bemutató is ezt rajzolja */
 function osszBelso() {
   const d = osszAdat(), t = ma(), ig = d.te[0] && d.te[0].ig, n = ig && kul(t, ig);
+  const uj = A.blokkok.some(b => b.nev === 'Ami feltűnt' && b.be) ? ujak() : [];
   return `<p class="fo">${h(mondat())}</p>` +
+    (uj.length ? `<button class="osor ujsor" data-b="Ami feltűnt"><span><span class="uj">${h(uj[0].nev)}</span>${h(uj[0].mondat)}${uj.length > 1 ? `<br><span class="h">és még ${uj.length - 1} új</span>` : ''}</span></button>` : '') +
     d.k.map(x => `<button class="osor" data-b="${h(x[4])}" style="--c:${MIN[x[0]][1]}"><b class="kozep">${x[1]}</b><span>${h(x[2])}<br><span class="h">${h(x[3])}</span></span></button>`).join('') +
     (d.te.length ? `<div class="ote"><div class="h">${ig ? `Teendő ${HOSSZU[nap(ig).getUTCMonth()]} ${nap(ig).getUTCDate()}-ig, ${n ? 'még ' + n + ' nap' : 'ma jár le'}` : 'Teendő'}</div>${d.te.map(x => `<p>${h(x.sz)}.</p>`).join('')}</div>` : '');
 }
