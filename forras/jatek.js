@@ -109,6 +109,11 @@ function vege(kesz, ido) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && kulcs && A && !document.body.classList.contains('jatek')) tolt(); });
 const par = new URLSearchParams(location.search);
 if (par.get('code')) bank(par.get('code'), par.get('state'));
+else if (par.get('error')) {
+  history.replaceState(null, '', location.pathname);
+  varj('A bank nem hagyta jóvá: ' + (par.get('error_description') || par.get('error')).slice(0, 200)); $('p', oldal).className = 'lenyeg';
+  if (kulcs) { const g = document.createElement('button'); g.className = 'gomb fo'; g.textContent = 'Tovább a Desre'; g.onclick = () => { varj('Betöltés'); tolt(); }; oldal.append(g); }
+}
 else if (!kulcs) kerd('Add meg a Des kulcsot.');
 else {
   try { const r = JSON.parse(tar.be('desAdat')); A = rendez(r); elozo = JSON.stringify(Object.assign({}, r, {keszult: 0})); kirajzol(); indul(); } catch (e) { A = null; varj('Betöltés'); }
