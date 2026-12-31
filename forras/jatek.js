@@ -1,6 +1,6 @@
 /* ---------- bemutató, tíz lépés ---------- */
 const ALL = [
-  {n: 'Heti forma', c: 'Heti forma', s: 'Az egész heted egyetlen formában.', h: 'Minél több nap sikerült, annál messzebbre ér. A szürke vonal a múlt heted.', f: 'Bökj két szempontra', j: 'forma', db: 2},
+  {n: 'Heti összesítő', c: 'Heti összesítő', s: 'Az egész heted egyetlen formában.', h: 'Minél több nap sikerült, annál messzebbre ér. A szürke vonal a múlt heted.', f: 'Bökj két szempontra', j: 'forma', db: 2},
   {n: 'Alvás', c: 'Alvás', s: 'A gyűrű a heti átlagod, fázisokra bontva.', h: 'Alatta az utolsó 30 éjszakád, sárgával ez a hét.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
   {n: 'Képernyőidő', c: 'Képernyőidő', s: 'Minden oszlop egy nap, színekre bontva.', h: 'A legutóbbi nap kiugrik. A szaggatott vonal a közösségi kereted.', f: 'Bökj két napra', j: 'nap', db: 2},
   {n: 'Tanács', c: 'Tanács', s: 'Hetente legfeljebb két konkrét lépés.', h: 'Az összefoglalóban is ott van, ezért ez a rész alapból ki van kapcsolva.'},

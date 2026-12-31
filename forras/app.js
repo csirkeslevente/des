@@ -95,8 +95,8 @@ function szempontok(het = 0) {
 }
 
 const B = {
-  'Heti forma'(e) {
-    const P = szempontok(); if (!P) { e.innerHTML = fejlec('Heti forma') + ures('Még gyűlik hozzá az adat.'); return; }
+  'Heti összesítő'(e) {
+    const P = szempontok(); if (!P) { e.innerHTML = fejlec('Heti összesítő') + ures('Még gyűlik hozzá az adat.'); return; }
     const E = szempontok(1), sc = P.map(p => p[3].filter(d => d[2]).length), pt = (i, r) => { const a = (i * 60 - 90) * Math.PI / 180; return [175 + Math.cos(a) * r, 146 + Math.sin(a) * r]; };
     const arany = p => p[3].filter(d => d[2]).length / p[3].length, al = X => X.map((p, i) => pt(i, 22 + arany(p) * 90)), ut = p => 'M' + p.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z', ossz = X => Math.round(atl(X.map(arany)) * 100) + '%', pp = al(P);
     let s = `<circle cx="175" cy="146" r="112" fill="none" stroke="#ffffff33"/>${E ? `<path class="uv" d="${ut(al(E))}" fill="none" stroke="#6f7683" stroke-width="1.6" stroke-linejoin="round"/>` : ''}<g class="uv most"><path d="${ut(pp)}" fill="#fff" fill-opacity=".045" stroke="#f0ac22" stroke-width="2.4" stroke-linejoin="round"/>${pp.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="#fff"/>`).join('')}</g>`;
@@ -104,7 +104,7 @@ const B = {
       const l = pt(i, 124), an = i % 3 === 0 ? 'middle' : i < 3 ? 'start' : 'end', dy = i === 0 ? -20 : i === 3 ? 16 : -2;
       s += `<g role="button" tabindex="0" data-i="${i}" aria-label="${p[0]}, ${sc[i]} nap"><rect x="${an === 'middle' ? 115 : an === 'start' ? l[0] - 8 : -20}" y="${l[1] + dy - 20}" width="${an === 'middle' ? 120 : an === 'start' ? 368 - l[0] : l[0] + 28}" height="48" fill="transparent"/><text x="${l[0]}" y="${l[1] + dy}" text-anchor="${an}" fill="#aeb3bd" font-size="12">${p[0]}</text><text class="szam" x="${l[0]}" y="${l[1] + dy + 17}" text-anchor="${an}" fill="${sc[i] < 3 ? '#8b919b' : '#f4f1ea'}" font-size="15">${sc[i]} nap</text></g>`;
     });
-    e.innerHTML = fejlec('Heti forma', '<span class="h">minél nagyobb, annál jobb</span>') + `<svg class="forma" viewBox="-20 -14 390 322">${s}</svg><div class="jel h kozepre"><span style="--c:#f0ac22">ez a hét ${ossz(P)}</span>${E ? `<span style="--c:#6f7683">múlt hét ${ossz(E)}</span>` : ''}</div>`;
+    e.innerHTML = fejlec('Heti összesítő', '<span class="h">minél nagyobb, annál jobb</span>') + `<svg class="forma" viewBox="-20 -14 390 322">${s}</svg><div class="jel h kozepre"><span style="--c:#f0ac22">ez a hét ${ossz(P)}</span>${E ? `<span style="--c:#6f7683">múlt hét ${ossz(E)}</span>` : ''}</div>`;
     bokes(e, 'g[data-i]', (g, i) => {
       const p = P[i];
       felugro(e, `<div class="h">${p[1]}</div><div class="kozep sarga" style="margin-top:6px">${p[3].length}-ből ${sc[i]}</div><div class="hetnap">${p[3].map(d => `<div class="${d[2] ? 'jo' : ''}"><i></i><b>${d[1]}</b><span class="h">${d[0]}</span></div>`).join('')}</div><p>${p[2]}</p>`);
@@ -246,6 +246,7 @@ function nap_(d) {
 }
 
 /* ---------- oldal ---------- */
+B['Heti forma'] = B['Heti összesítő']; /* régi név a mentett adatokban */
 function blokkEl(b, o) { const e = document.createElement('section'); e.className = 'b'; e.dataset.nev = b.nev; try { B[b.nev] ? B[b.nev](e, o) : altalanos(e, b); } catch (x) { e.innerHTML = fejlec(b.nev) + ures('Ezt most nem sikerült kirajzolni.'); console.error(x); } return e; }
 function kirajzol(o) {
   const t = ma(), d = nap(t);
@@ -291,7 +292,7 @@ function osszAdat() {
   });
   Object.keys(s).forEach(n => {
     if (/keret|telefon|Elég/.test(n)) return;
-    if (s[n][0] >= 4) jo.push(n.toLowerCase()); else if (!k.some(x => x[2] === n)) k.push([s[n][0] < 3 ? 0 : 1, s[n].join('/'), n, 'Ennyi nap sikerült a héten.', 'Heti forma']);
+    if (s[n][0] >= 4) jo.push(n.toLowerCase()); else if (!k.some(x => x[2] === n)) k.push([s[n][0] < 3 ? 0 : 1, s[n].join('/'), n, 'Ennyi nap sikerült a héten.', 'Heti összesítő']);
   });
   A.blokkok.filter(b => b.be && b.tipus === 'jegyzet').forEach(b => { const n = A.msg.filter(m => m.tema === b.nev.toLowerCase() && !m.kesz).length; if (n) k.push([2, n, b.nev, 'Ennyi vár rád.', b.nev]); });
   const te = A.utolso('tanács').map(m => {
