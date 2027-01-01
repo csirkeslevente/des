@@ -351,7 +351,9 @@ html.zarva,html.zarva body{overflow:hidden}
 .erk.jon{color:var(--hal)}
 .erk b{white-space:nowrap}
 .tavl{display:grid;gap:2px;margin-top:8px}
-.tavl button,.tsor,.tfej{display:grid;grid-template-columns:minmax(118px,auto) minmax(0,1fr) 46px 50px;gap:10px;align-items:center}
+.tavl button,.tsor,.tfej{display:grid;grid-template-columns:118px minmax(0,1fr) 46px 50px;gap:10px;align-items:center}
+.tavl button>svg{width:100%;min-width:0;height:auto;aspect-ratio:132/30;overflow:visible}
+.tavl .tsor>svg{width:100%;min-width:0;height:auto}
 .tsor{min-height:44px}
 .felugro .tsor,.felugro .tfej{grid-template-columns:64px minmax(0,1fr) 54px 60px}
 .tavl button{min-height:46px;text-align:left;transition:transform .28s cubic-bezier(.16,1,.3,1)}
