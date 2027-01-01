@@ -388,8 +388,6 @@ html.zarva,html.zarva body{overflow:hidden}
 .usor p{margin:5px 0 0;line-height:1.45;text-wrap:pretty}
 .utart .gomb{width:100%;margin-top:18px}
 .b h2{cursor:pointer}
-.csucs{transform-box:fill-box;transform-origin:center}
-
 /* homorú felület, icipicit: közeli perem árnyék, túlsó perem fény */
 :root{--homv:linear-gradient(90deg,#0000005c,#0000 46%,#fff0 54%,#ffffff42);--homh:linear-gradient(180deg,#00000066,#0000 46%,#fff0 54%,#ffffff47)}
 .csik i,.foszl i{background-image:var(--homv)!important}

@@ -167,13 +167,18 @@ const B = {
     const K = kipihent(), kj = K.filter(d => d[2]).length;
     e.innerHTML = fejlec('Heti összesítő', '<span class="h">utolsó 7 nap</span>') + `<svg class="forma" viewBox="-20 -14 390 282">${s}</svg><div class="jel h kozepre"><span style="--c:var(--konnyu)">ez a hét, ${osszes(P)}% sikerült</span>${regi ? `<span style="--c:#757575">múlt hét, ${osszes(regi)}%</span>` : ''}</div><p class="h magy kozepre">Minél kijjebb ér egy pont, annál több napon sikerült. A kör széle: mind a 7.</p>` +
       (K.length ? `<button class="kip"><span>Kipihentség<br><span class="h">ennyi jó reggeled volt</span></span><span class="potty">${K.map(d => `<i class="${d[2] ? 'jo' : ''}"></i>`).join('')}</span><b class="kozep">${kj}/${K.length}</b></button>` : '');
-    /* előbb a pontok jelennek meg egymás után, a számukkal együtt, utána fut végig közöttük a vonal */
+    /* az első pont a kör közepéről indul, minden következő az előzőből válik ki, még mielőtt az megérkezne: vonal, háromszög, négyszög, ötszög, megállás nélkül */
     $('.forma', e).mozog = k => {
-      const v = $('.forma', e), a = $('.alak', v), H = a.getTotalLength(), LEP = 190, kezd = k + 250, las = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, jel = {}; v.jel = jel;
-      const m = $('.mult', v); if (m) mozdit(m, {opacity: 0}, {opacity: 1}, 600, k, {});
-      $$('.csucs', v).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'scale(.2)'}, {opacity: 1, transform: 'scale(1)'}, 420, kezd + i * LEP, {}));
-      $$('.szam', v).forEach((x, i) => porog(x, 600, kezd + i * LEP));
-      futtat(900, t => { if (!v.isConnected || v.jel !== jel) return false; a.style.strokeDasharray = t >= 1 ? '' : (las(t) * H).toFixed(1) + ' ' + (H + 1).toFixed(1); }, kezd + n * LEP + 120);
+      const v = $('.forma', e), a = $('.alak', v), cs = $$('.csucs', v), V = most.map((r, i) => pt(i, r)), jel = {}; v.jel = jel;
+      const nyul = GYORS > 2 ? 1.5 : 1, LEP = 105 * nyul, EGY = 340 * nyul, ossz = LEP * (n - 1) + EGY, kezd = k + 120, lagy = x => { x = szor(x, 0, 1); return x * x * (3 - 2 * x); };
+      const m = $('.mult', v); if (m) mozdit(m, {opacity: 0}, {opacity: 1}, 400, k, {});
+      $$('g[data-i]', v).forEach((x, i) => mozdit(x, {opacity: 0}, {opacity: 1}, 260 * nyul, kezd + i * LEP + EGY * .3, {}));
+      futtat(ossz, t => {
+        if (!v.isConnected || v.jel !== jel) return false;
+        let el = [175, 146]; const L = V.map((c, i) => { const f = t >= 1 ? 1 : lagy((t * ossz - i * LEP) / EGY); return el = [el[0] + (c[0] - el[0]) * f, el[1] + (c[1] - el[1]) * f]; });
+        a.setAttribute('d', 'M' + L.map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z');
+        cs.forEach((x, i) => { x.setAttribute('cx', L[i][0].toFixed(2)); x.setAttribute('cy', L[i][1].toFixed(2)); x.style.opacity = t >= 1 ? '' : szor(t * ossz / 90, 0, 1); });
+      }, kezd);
     };
     const napok = l => `<div class="hetnap">${l.map(d => `<div class="${d[2] ? 'jo' : ''}"><i></i><b>${d[1]}</b><span class="h">${d[0]}</span></div>`).join('')}</div>`;
     bokes(e, 'g[data-i]', (g, i) => {
