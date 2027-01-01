@@ -82,7 +82,7 @@ const ert = s => String(s).includes(':') ? perc(s) : +s;
 /* ---------- blokkok ---------- */
 const FAZ = [['Mély', '--mely'], ['Könnyű', '--konnyu'], ['REM', '--rem'], ['Ébrenlét', '--ebren']];
 const TKAT = [['kozossegi', 'közösségi', 'var(--b)'], ['video', 'videó', '#c2c2c2'], ['jatek', 'játék', '#8c8c8c'], ['egyeb', 'egyéb', '#606060'], ['eszkoz', 'eszköz', '#383838']];
-const MIN = [['Gyenge', '#96565c'], ['Közepes', '#9c9170'], ['Jó', '#7faf9b'], ['Nagyon jó', '#b9dccc']];
+const MIN = [['Gyenge', '#a85c3a'], ['Közepes', '#c98030'], ['Jó', '#e0b440'], ['Nagyon jó', '#c0c268']];
 const ivelt = (a, zar, k) => { const n = a.length, g = i => zar ? a[(i + n) % n] : a[szor(i, 0, n - 1)], f = v => v.toFixed(1); let s = 'M' + a[0].map(f).join(' '); for (let i = 0; i < (zar ? n : n - 1); i++) { const A0 = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); s += `C${f(b[0] + (c[0] - A0[0]) / k)} ${f(b[1] + (c[1] - A0[1]) / k)} ${f(c[0] - (d[0] - b[0]) / k)} ${f(c[1] - (d[1] - b[1]) / k)} ${f(c[0])} ${f(c[1])}`; } return s + (zar ? 'Z' : ''); };
 let nyitva = null;
 function csuk() { if (nyitva) { const n = nyitva; nyitva = null; n.p.remove(); if (n.zar) n.zar(); } }
@@ -119,7 +119,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') csuk(); })
 const bokes = (e, sel, f) => $$(sel, e).forEach((g, i) => { g.addEventListener('click', ev => { ev.stopPropagation(); f(g, i); }); if (g.tagName !== 'BUTTON') g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(g, i); } }); });
 const ures = s => '<div class="ures h">' + s + '</div>';
 const fejlec = (nev, jobb) => '<header><h2>' + h(nev) + '</h2>' + (jobb || '') + '</header>';
-const csik = l => { const m = Math.max(...l.map(x => x.alvas)), a = Math.min(...l.map(x => x.alvas)) - 60; return l.length < 10 ? '' : `<div class="csik" aria-hidden="true">${l.map((x, i) => `<i class="${i >= l.length - 7 ? 'most' : ''}" style="height:${Math.round((x.alvas - a) / (m - a) * 100)}%"></i>`).join('')}</div><div class="h csikd"><span>${rovid(l[0].nap)}</span><span class="jelk">zöld: utolsó 7 éjszaka</span><span>${rovid(l[l.length - 1].nap)}</span></div>`; };
+const csik = l => { const m = Math.max(...l.map(x => x.alvas)), a = Math.min(...l.map(x => x.alvas)) - 60; return l.length < 10 ? '' : `<div class="csik" aria-hidden="true">${l.map((x, i) => `<i class="${i >= l.length - 7 ? 'most' : ''}" style="height:${Math.round((x.alvas - a) / (m - a) * 100)}%"></i>`).join('')}</div><div class="h csikd"><span>${rovid(l[0].nap)}</span><span class="jelk">sárga: utolsó 7 éjszaka</span><span>${rovid(l[l.length - 1].nap)}</span></div>`; };
 const celja = () => { const t = ma(); return A.cel.filter(c => /^közösségi/i.test(c.mi) && c.tol <= t && c.ig >= t).pop() || null; };
 
 /* a hét öt szempontja: név, kérdés, szabály, napok [nap, érték, sikerült], miért */
@@ -157,18 +157,12 @@ const B = {
     const K = kipihent(), kj = K.filter(d => d[2]).length;
     e.innerHTML = fejlec('Heti összesítő', '<span class="h">utolsó 7 nap</span>') + `<svg class="forma" viewBox="-20 -14 390 282">${s}</svg><div class="jel h kozepre"><span style="--c:var(--konnyu)">ez a hét, ${osszes(P)}% sikerült</span>${regi ? `<span style="--c:#757575">múlt hét, ${osszes(regi)}%</span>` : ''}</div><p class="h magy kozepre">Minél kijjebb ér egy pont, annál több napon sikerült. A kör széle: mind a 7.</p>` +
       (K.length ? `<button class="kip"><span>Kipihentség<br><span class="h">ennyi jó reggeled volt</span></span><span class="potty">${K.map(d => `<i class="${d[2] ? 'jo' : ''}"></i>`).join('')}</span><b class="kozep">${kj}/${K.length}</b></button>` : '');
-    /* húr: a teljes körről, vagyis a tökéletes hétről indul, ráfeszül az öt pontra, aztán kicseng */
-    const SZ = 2 * Math.PI / n, HUR = 120, hur = t => 'M' + Array.from({length: HUR}, (_, j) => {
-      const f = j / HUR * n, i = Math.floor(f), a = (f - i) * SZ, r1 = most[i], r2 = most[(i + 1) % n], r = r1 * r2 * Math.sin(SZ) / (r1 * Math.sin(a) + r2 * Math.sin(SZ - a));
-      const k = szor((t - f / n * 420) / 780, 0, 1), be = 1 - Math.pow(1 - k, 4), u = t - f / n * 420 - 430, rez = u > 0 ? Math.sin(a / SZ * Math.PI) * Math.sin(u / 34) * Math.exp(-u / 260) * Math.min(6, r * .09) : 0;
-      return pt(f, 112 + (r - 112) * be + rez).map(v => v.toFixed(1)).join(' ');
-    }).join('L') + 'Z';
+    /* a vonal egyszer körbefut, és kész */
     $('.forma', e).mozog = k => {
-      const v = $('.forma', e), a = $('.alak', v), m = $('.mult', v);
-      if (m) mozdit(m, {opacity: 0}, {opacity: 1}, 1000, k + 1300, {});
-      $$('.csucs', v).forEach((x, i) => mozdit(x, {r: '0px'}, {r: '2.8px'}, 420, k + 200 + i / n * 420 + 330, {}));
-      $$('g[data-i]', v).forEach((x, i) => { mozdit(x, {opacity: 0}, {opacity: 1}, 600, k + 200 + i * 84, {}); porog($('.szam', x), 900, k + 200 + i * 84); });
-      futtat(2300, t => { if (!v.isConnected) return false; a.setAttribute('d', t >= 1 ? ut(most) : hur(t * 2300)); }, k + 200);
+      const v = $('.forma', e), a = $('.alak', v), h1 = a.getTotalLength();
+      mozdit(a, {strokeDasharray: h1, strokeDashoffset: h1}, {strokeDasharray: h1, strokeDashoffset: 0}, 1200, k + 150, {easing: 'cubic-bezier(.45,.05,.25,1)'});
+      $$('.mult,.csucs', v).forEach(x => mozdit(x, {opacity: 0}, {opacity: 1}, 500, k + 1050, {}));
+      $$('.szam', v).forEach(x => porog(x, 900, k + 150));
     };
     const napok = l => `<div class="hetnap">${l.map(d => `<div class="${d[2] ? 'jo' : ''}"><i></i><b>${d[1]}</b><span class="h">${d[0]}</span></div>`).join('')}</div>`;
     bokes(e, 'g[data-i]', (g, i) => {

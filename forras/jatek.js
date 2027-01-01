@@ -1,7 +1,7 @@
 /* ---------- bemutató, tíz lépés ---------- */
 const ALL = [
   {ossz: 1, c: 'Napi pörgetés', s: 'Naponta egyszer magától lepörög, képenként egy dolog.', h: 'Jobbra bökve a következő, balra az előző, nyomva tartva megáll. A fejlécre bökve újranézheted.', f: 'Bökj kétszer a képre', j: 'sor', db: 2},
-  {kiem: 1, c: 'Kiemelt mondat', s: 'Ami a pörgetésben volt, a helyén is ott van.', h: 'Ha pont van előtte, akkor új. Réz színből mindig csak egy van: az aznapi legfontosabb.', f: 'Bökj a csíkos mondatra', j: 'feltunt'},
+  {kiem: 1, c: 'Kiemelt mondat', s: 'Ami a pörgetésben volt, a helyén is ott van.', h: 'Ha pont van előtte, akkor új. Zöldből mindig csak egy van: az aznapi legfontosabb.', f: 'Bökj a csíkos mondatra', j: 'feltunt'},
   {n: 'Heti összesítő', c: 'Heti összesítő', s: 'Öt dolog, amin te tudsz alakítani.', h: 'Minél messzebbre ér, annál több nap sikerült. A szürke vonal a múlt heted, a kipihentség az eredmény.', f: 'Bökj két pontra', j: 'forma', db: 2},
   {n: 'Alvás', c: 'Alvás', s: 'Az utolsó 7 éjszakád átlaga.', h: 'Alul az utolsó 30 éjszakád. Húzd végig rajtuk az ujjad, és a gyűrű mutatja.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
   {n: 'Képernyőidő', c: 'Képernyőidő', s: 'Minden oszlop egy nap, színekre bontva.', h: 'Az eszközök, például a Waze, külön vannak. A szaggatott vonal a közösségi kereted.', f: 'Bökj két napra', j: 'nap', db: 2},

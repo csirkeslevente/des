@@ -11,12 +11,12 @@ function futtat(ms, f, kesl = 0) {
 }
 /* szám felfutása. Ha közben más írja át, például húzásnál, azonnal elengedi */
 function porog(el, ms = 1100, kesl = 0) {
-  const s = el.textContent, ora = el.hasAttribute('data-ora'), n = s.match(/^(\d{1,2}):(\d\d)$/), t = s.match(/^(\d+)\/(\d+)$/), e = s.match(/^(\d[\d\u00a0]*)(\D*)$/); let f;
+  const s = el.pv && el.pu === el.textContent ? el.pv : el.textContent, ora = el.hasAttribute('data-ora'), n = s.match(/^(\d{1,2}):(\d\d)$/), t = s.match(/^(\d+)\/(\d+)$/), e = s.match(/^(\d[\d\u00a0]*)(\D*)$/); let f;
   if (n) { const v = +n[1] * 60 + +n[2], a = ora ? v - 75 : v * .3; f = k => (ora ? oraki : op)(a + (v - a) * k); }
   else if (t) f = k => Math.round(t[1] * k) + '/' + t[2];
   else if (e) { const v = +e[1].replace(/\D/g, ''); f = k => ezres(Math.round(v * k)) + e[2]; if (v < 1000) { const g = f; f = k => g(k).replace(/\u00a0(?=\d)/g, ''); } }
   else return;
-  let u = s; futtat(ms, k => { if (el.textContent !== u) return false; u = k >= 1 ? s : f(lagy(k)); el.textContent = u; }, kesl);
+  el.pv = s; let u = el.textContent; futtat(ms, k => { if (el.textContent !== u) return false; u = k >= 1 ? s : f(lagy(k)); el.pu = el.textContent = u; }, kesl);
 }
 const mozdit = (x, a, b, ms, kesl, t) => x.animate([a, b], Object.assign({duration: ms, delay: kesl, easing: KIFUT, fill: 'backwards'}, t));
 /* egy gyűrű körbefut, mögötte sorban kigyúlnak az osztások */

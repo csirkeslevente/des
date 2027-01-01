@@ -1,4 +1,4 @@
-:root{--egy:#ea8e66;--bg:#171717;--fel:#313131;--vonal:#ffffff17;--vonal2:#555555;--sz:#f4f1ea;--hal:#9c9c9c;--b:#7faf9b;--mely:#356055;--konnyu:#b9dccc;--rem:#7faf9b;--ebren:#fff;--mono:ui-monospace,"SF Mono",Menlo,monospace;--kerek:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",sans-serif;--sans:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+:root{--egy:#7faf9b;--bg:#171717;--fel:#313131;--vonal:#ffffff17;--vonal2:#555555;--sz:#f4f1ea;--hal:#9c9c9c;--b:#e8a010;--mely:#8a5a00;--konnyu:#ffe27a;--rem:#e09a00;--ebren:#fff;--mono:ui-monospace,"SF Mono",Menlo,monospace;--kerek:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",sans-serif;--sans:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;overflow-wrap:anywhere;color:var(--sz);font:15px/1.45 var(--sans);min-height:100vh;min-height:100dvh;background:var(--bg)}
@@ -317,7 +317,7 @@ html.zarva,html.zarva body{overflow:hidden}
 .mkep .tcs{left:0;right:0;top:0}
 .mkep .kn{font-size:min(22vw,88px);margin-top:16px}
 
-/* a réz egyszerre csak egy dolgot jelöl: az aznapi legfontosabbat */
+/* az eukaliptusz zöld egyszerre csak egy dolgot jelöl: az aznapi legfontosabbat */
 .kiem.egy:before,.kiem.egy .uj:before{background:var(--egy)}
 .kiem.egy b{color:var(--egy)}
 .kiem.egy i{border-color:var(--egy)}

@@ -108,7 +108,7 @@ function felfedez() {
   biztos(() => { /* az év, december 28. és január 14. között */
     const e = +t.slice(0, 4), v = t.slice(5) >= '12-28' ? e : t.slice(5) <= '01-14' ? e - 1 : 0, X = E.filter(x => x.nap.startsWith(v + '-')); if (!v || X.length < 60) return;
     const L = A.napi.filter(x => x.lepes != null && x.nap.startsWith(v + '-')), n = Math.round(X.reduce((s, x) => s + x.alvas, 0) / 1440), lep = L.reduce((s, x) => s + x.lepes, 0), leg = (l, f) => l.reduce((a, b) => f(b) > f(a) ? b : a), hosszu = leg(X, x => x.alvas), sok = leg(L, x => x.lepes), hr = leg(X.filter(x => x.HRV), x => x.HRV), ny = L.filter(x => x.stressz).reduce((a, b) => b.stressz < a.stressz ? b : a), cs = [['Leghosszabb alvás', op(hosszu.alvas), hosszu], ['Legtöbb lépés', ezres(sok.lepes), sok], ['Legjobb HRV', hr.HRV, hr], ['Legnyugodtabb nap', 'stressz ' + ny.stressz, ny]];
-    add({id: 'ev', nev: 'A ' + v + '-os éved', kep: [String(n), `teljes napot aludtál át, és ${(lep / 1e6).toFixed(1).replace('.0', '').replace('.', ',')} millió lépést tettél meg ${HOSSZU[nap(X[0].nap).getUTCMonth()]} óta.`], ertek: n + ' nap alvás', mondat: `${n} teljes napot aludtál át, és ${(lep / 1e6).toFixed(1).replace('.0', '').replace('.', ',')} millió lépést tettél meg ${HOSSZU[nap(X[0].nap).getUTCMonth()]} óta.`, rajz: rOszl(X.map(x => ({v: x.alvas, jo: x.min >= 2}))) + alatt(rovid(X[0].nap), `${X.length} éjszaka, zöld a jó`), html: cs.map(c => `<div class="erk"><span>${c[0]}<br><span class="h">${rovid(c[2].nap)}</span></span><b>${c[1]}</b></div>`).join(''), jegy: 'ev:' + v, suly: 100});
+    add({id: 'ev', nev: 'A ' + v + '-os éved', kep: [String(n), `teljes napot aludtál át, és ${(lep / 1e6).toFixed(1).replace('.0', '').replace('.', ',')} millió lépést tettél meg ${HOSSZU[nap(X[0].nap).getUTCMonth()]} óta.`], ertek: n + ' nap alvás', mondat: `${n} teljes napot aludtál át, és ${(lep / 1e6).toFixed(1).replace('.0', '').replace('.', ',')} millió lépést tettél meg ${HOSSZU[nap(X[0].nap).getUTCMonth()]} óta.`, rajz: rOszl(X.map(x => ({v: x.alvas, jo: x.min >= 2}))) + alatt(rovid(X[0].nap), `${X.length} éjszaka, sárga a jó`), html: cs.map(c => `<div class="erk"><span>${c[0]}<br><span class="h">${rovid(c[2].nap)}</span></span><b>${c[1]}</b></div>`).join(''), jegy: 'ev:' + v, suly: 100});
   });
   biztos(() => { /* telefon és alvás */
     const D = {}; E.forEach(x => D[x.nap] = x); const X = A.tel.map(x => ({t: x.szabad, e: D[masnap(x.nap, 1)]})).filter(x => x.e && x.e.el != null), n = X.length;
@@ -129,7 +129,7 @@ function kiemelt(nev) {
   const l = felfedez().filter(x => x.gyul == null && x.hely === nev && x.mondat); if (!l.length) return null;
   return l.filter(ujE).sort((a, b) => (b.suly || 0) - (a.suly || 0))[0] || l[kul('2026-01-01', ma()) % l.length];
 }
-/* a nap egyetlen réz színű dolga: ami hamarosan lejár, különben a legfontosabb új, ha nincs új, a legfontosabb kiemelt mondat */
+/* a nap egyetlen zöld dolga: ami hamarosan lejár, különben a legfontosabb új, ha nincs új, a legfontosabb kiemelt mondat */
 function fontos() {
   const F = felfedez(), lej = F.find(x => x.id === 'lejar'); if (lej && kul(ma(), lej.lej[0].nap) < 15) return lej.id;
   const l = (A.blokkok || []).filter(b => b.be).map(b => kiemelt(b.nev)).concat(F.filter(x => x.id === 'kis' && x.veg && ujE(x))).filter(Boolean).sort((a, b) => ujE(b) - ujE(a) || (b.suly || 0) - (a.suly || 0));
