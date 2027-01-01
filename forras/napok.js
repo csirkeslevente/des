@@ -60,9 +60,9 @@ B['Lépések'] = function (e) {
 
 /* mi mozog együtt a reggeli töltéssel: a napok alsó és felső harmada. [név, érték, kevesebb a jobb, jó harmad, rossz harmad, magyarázat] */
 const TOLT = [
-  ['Nyugodt előző nap', x => x.st, 1, 'nyugodt nap után', 'feszült nap után', 'A feszült napok után alacsonyabban indul a reggel.'], ['Hosszú alvás', x => x.alvas, 0, 'hosszú éjszaka után', 'rövid éjszaka után', 'A hosszabb éjszakák után magasabban indul a reggel.'],
-  ['Kevés ébrenlét', x => x.Ébrenlét, 1, 'kevés ébrenlét után', 'sok ébrenlét után', 'A megszakított éjszakák után alacsonyabban indul a reggel.'], ['Szokott idejű elalvás', x => x.elt, 1, 'a szokott időben', 'a szokottól távol', 'Az elalvás ideje a saját szokásodhoz képest.'],
-  ['Kevés séta előző nap', x => x.km, 1, 'kevés séta után', 'sok séta után', 'A hosszú gyaloglás utáni reggel kicsit lejjebb indul. Emiatt ne hagyd ki a sétát.']
+  ['Nyugodt előző nap', x => x.st, 1, 'nyugodt nap után', 'feszült nap után', '', 'legnyugodtabb nap', 'legfeszültebb'], ['Hosszú alvás', x => x.alvas, 0, 'hosszú éjszaka után', 'rövid éjszaka után', '', 'leghosszabb éjszaka', 'legrövidebb'],
+  ['Kevés ébrenlét', x => x.Ébrenlét, 1, 'kevés ébrenlét után', 'sok ébrenlét után', '', 'legnyugodtabb éjszaka', 'legtöbbször megszakított'], ['Szokott idejű elalvás', x => x.elt, 1, 'szokott idejű elalvás után', 'szokatlan idejű elalvás után', '', 'legszokottabb idejű elalvás', 'legszokatlanabb'],
+  ['Kevés séta előző nap', x => x.km, 1, 'kevés séta után', 'sok séta után', 'A hosszú gyaloglás utáni reggel kicsit lejjebb indul. Emiatt ne hagyd ki a sétát.', 'legkevesebb sétás nap', 'legtöbb sétás']
 ];
 function toltok() {
   if (A.toltok) return A.toltok;
@@ -71,9 +71,11 @@ function toltok() {
   return A.toltok = l.length < 60 ? [] : TOLT.map(t => {
     const P = l.map(x => [t[1](x), x.r]).filter(p => p[0] != null).sort((a, b) => a[0] - b[0]), n = Math.floor(P.length / 3); if (n < 15) return null;
     const a = atl(P.slice(0, n).map(p => p[1])), b = atl(P.slice(-n).map(p => p[1]));
-    return {t, jo: t[2] ? a : b, ro: t[2] ? b : a, kul: Math.round(t[2] ? a : b) - Math.round(t[2] ? b : a), db: P.length};
+    return {t, jo: t[2] ? a : b, ro: t[2] ? b : a, kul: Math.round(t[2] ? a : b) - Math.round(t[2] ? b : a), db: P.length, n};
   }).filter(x => x && x.kul >= 3).sort((a, b) => b.kul - a.kul).slice(0, 4);
 }
+/* ugyanaz a magyarázat mindenhol: hány reggel, mit mivel vetett össze */
+const toltMi = x => `${x.db} reggelt néztem meg. A ${x.n} ${x.t[6]} utáni reggelek átlaga ${Math.round(x.jo)}, a ${x.n} ${x.t[7]} utániaké ${Math.round(x.ro)}.`;
 B['Energia'] = function (e) {
   const L = A.nn.filter(x => x.reg != null && x.este != null).slice(-30); if (L.length < 7) { e.innerHTML = fejlec('Energia') + ures('Egy hét adat kell hozzá.'); return; }
   const u = L[L.length - 1], reg = u.holnap != null ? u.holnap : u.reg, rn = u.holnap != null ? elottnap(u.nap, -1) : u.nap, F = toltok(), n = L.length + (u.holnap != null ? 1 : 0), w = 322 / n, X = i => 28 + (i + .5) * w, Y = q => 124 - q * 1.12, mi = rn === ma() ? 'ma reggel' : rovid(rn) + ' reggel', leg = F.length ? F[0].kul : 1;
@@ -86,7 +88,7 @@ B['Energia'] = function (e) {
   const vissza = () => { sz[0].textContent = S[0]; sz[1].textContent = S[1]; al[1].textContent = S[2]; cimke.textContent = mi; $$('.e', T).forEach(z => z.setAttribute('opacity', 1)); };
   huzos(T, cx => { const r = T.getBoundingClientRect(); return szor(Math.floor(((cx - r.left) / r.width * 350 - 28) / w), 0, L.length - 1); }, j => { const x = L[j]; kijelol(T, vissza); sz[0].textContent = x.reg; sz[1].textContent = x.este; al[1].textContent = 'aznapi mélypont'; cimke.textContent = HET[nap(x.nap).getUTCDay()] + ', ' + rovid(x.nap); $$('.e', T).forEach((z, i) => z.setAttribute('opacity', i === j ? 1 : .35)); }, j => jel('energia', 'n' + j));
   bokes(e, '.toltl button', (g, i) => {
-    const x = F[i], t = x.t; felugro(e, `<div class="h">${t[0]}</div>${rCsik([{n: t[3], sz: String(Math.round(x.jo)), v: x.jo, jo: 1}, {n: t[4], sz: String(Math.round(x.ro)), v: x.ro}])}<p>${t[5]}</p><p class="h">${x.db} reggel, a két szélső harmad átlaga. A Garmin a pulzusodból becsüli a töltést, és a stresszt is beleszámolja. Ezért ez jelzés, nem bizonyíték.</p>`); kozel(e, g); jel('energia', 'f' + i);
+    const x = F[i], t = x.t; felugro(e, `<div class="h">${t[0]}</div>${rCsik([{n: t[3], sz: String(Math.round(x.jo)), v: x.jo, jo: 1}, {n: t[4], sz: String(Math.round(x.ro)), v: x.ro}])}<p>${toltMi(x)}${t[5] ? ' ' + t[5] : ''}</p><p class="h">${ESZR}</p>`); kozel(e, g); jel('energia', 'f' + i);
   });
 };
 
@@ -112,23 +114,23 @@ function napFelfedez(add, biztos) {
   const N = A.nn; if (N.length < 14) return;
   biztos(() => { /* a legutóbb lezárt hét */
     const K = hetek().filter(w => w.l.length === 7); if (!K.length) return; const w = K[K.length - 1], hi = A.hetiKm - w.m / 1000, l = K.slice(-10), jo = hi <= 0;
-    add({id: 'hetkm', nev: 'A hét távja', hely: 'Lépések', ertek: kmf(w.m), kep: [kmf(w.m), `km volt a legutóbbi teljes heted. ${jo ? `Megvolt a heti cél.` : `${kmf(hi * 1000)} hiányzott a heti célhoz.`}`], mondat: jo ? `Megvolt a heti cél, a legutóbbi teljes heted ${kmf(w.m)}.` : `${kmf(hi * 1000)} km hiányzott a legutóbbi teljes hetedből, ${kmf(w.m)} lett.`, rajz: rOszl(l.map(q => ({v: q.m / 1000, jo: q.m / 1000 >= A.hetiKm})), A.hetiKm) + alatt(rovid(l[0].nap), rovid(w.nap) + ' hete'), resz: [`A szaggatott vonal a heti ${A.hetiKm} km.`], jegy: 'hk:' + w.nap, suly: 92});
+    add({id: 'hetkm', nev: 'A hét távja', hely: 'Lépések', ertek: kmf(w.m), kep: [kmf(w.m), `km lett a legutóbbi teljes heted. ${jo ? 'Megvolt a heti célod.' : `${kmf(hi * 1000)} hiányzott a célodhoz.`}`], mondat: jo ? `Megvolt a heti célod, a legutóbbi teljes heted ${kmf(w.m)} km lett.` : `A legutóbbi teljes heted ${kmf(w.m)} km lett, ${kmf(hi * 1000)} hiányzott a célodhoz.`, rajz: rOszl(l.map(q => ({v: q.m / 1000, jo: q.m / 1000 >= A.hetiKm})), A.hetiKm) + alatt(rovid(l[0].nap), rovid(w.nap) + ' hete'), resz: [`A szaggatott vonal a heti célod, ${A.hetiKm} km.`], jegy: 'hk:' + w.nap, suly: 92});
   });
   biztos(() => { /* új város az úton */
     const u = utam(); if (!u.volt || !u.mikor[u.volt[0]]) return; const friss = kul(u.mikor[u.volt[0]], ma()) < 10;
-    add({id: 'ut', nev: 'Új város', hely: friss ? 'Lépések' : '', ertek: '', kep: [ezres(Math.round(u.o)), `km ${HOSSZU[nap(N[0].nap).getUTCMonth()]} óta. Légvonalban ez már ${u.volt[0]}.`], mondat: `Légvonalban már ${u.volt[0]}: ${ezres(Math.round(u.o))} km ${HOSSZU[nap(N[0].nap).getUTCMonth()]} óta.`, rajz: rUt(u), resz: u.jon ? [`A következő ${u.jon[0]}, még ${Math.ceil(u.jon[1] - u.p)} km.`] : [], jegy: friss ? 'ut:' + u.volt[0] + Math.floor(u.o / UTH) : '', suly: 91});
+    add({id: 'ut', nev: 'Új város', hely: friss ? 'Lépések' : '', ertek: '', kep: [ezres(Math.round(u.o)), `km ${HOSSZU[nap(N[0].nap).getUTCMonth()]} óta. Légvonalban ez már ${u.volt[0]}.`], mondat: `Ha végig egy irányba mentél volna, már itt járnál: ${u.volt[0]}.`, rajz: rUt(u), resz: [`${ezres(Math.round(u.o))} km ${HOSSZU[nap(N[0].nap).getUTCMonth()]} óta, légvonalban, Budapestről Santiago felé.` + (u.jon ? ` A következő ${u.jon[0]}, még ${Math.ceil(u.jon[1] - u.p)} km.` : '')], jegy: friss ? 'ut:' + u.volt[0] + Math.floor(u.o / UTH) : '', suly: 91});
   });
   biztos(() => { /* mi tölt fel a legjobban */
     const f = toltok()[0]; if (!f) return; const t = f.t;
-    add({id: 'tolt', nev: 'Ami feltölt', hely: 'Energia', ertek: '', kep: [String(Math.round(f.jo)), `töltéssel ébredsz ${t[3]}. Ugyanez ${t[4]} ${Math.round(f.ro)}.`], mondat: `${nagyk(t[3])} ${Math.round(f.jo)} a reggeli töltésed, ${t[4]} ${Math.round(f.ro)}.`, rajz: rCsik([{n: t[3], sz: String(Math.round(f.jo)), v: f.jo, jo: 1}, {n: t[4], sz: String(Math.round(f.ro)), v: f.ro}]), resz: [t[5], `${f.db} reggel, a két szélső harmad átlaga. Jelzés, nem bizonyíték.`], jegy: 'to:' + t[0], suly: 94});
+    add({id: 'tolt', nev: 'Ami feltölt', hely: 'Energia', ertek: '', kep: [String(Math.round(f.jo)), `a reggeli töltésed ${t[3]}, ${t[4]} ${Math.round(f.ro)}. Csak észrevétel.`], mondat: `Úgy tűnik, ${t[3]} jobban feltöltődsz: ${Math.round(f.jo)}, ${t[4]} ${Math.round(f.ro)}.`, rajz: rCsik([{n: t[3], sz: String(Math.round(f.jo)), v: f.jo, jo: 1}, {n: t[4], sz: String(Math.round(f.ro)), v: f.ro}]), resz: [toltMi(f) + (t[5] ? ' ' + t[5] : ''), ESZR], jegy: 'to:' + t[0], suly: 94});
   });
   biztos(() => { /* hányszor merült le */
     const l = N.filter(x => x.este != null).slice(-30); if (l.length < 20) return; const d = l.filter(x => x.este <= 10).length; if (d < 5) return;
-    add({id: 'lemer', nev: 'Lemerülés', hely: 'Energia', ertek: '', kep: [d + '/' + l.length, 'napon merültél 10 alá, vagy pont addig.'], mondat: `Az utolsó ${l.length} napból ${d} alkalommal 10-ig vagy az alá merültél.`, rajz: rOszl(l.map(x => ({v: x.este, jo: x.este <= 10}))) + alatt(rovid(l[0].nap), 'sárga: 10 vagy kevesebb'), resz: ['Az oszlop a nap legalacsonyabb töltése, 100-ból.']});
+    add({id: 'lemer', nev: 'Lemerülés', hely: 'Energia', ertek: '', kep: [d + '/' + l.length, 'napon szinte teljesen lemerültél, 10 vagy az alatti töltésig.'], mondat: `Az utolsó ${l.length} napból ${d} napon szinte teljesen lemerültél.`, rajz: rOszl(l.map(x => ({v: x.este, jo: x.este <= 10}))) + alatt(rovid(l[0].nap), 'sárga: 10 vagy kevesebb'), resz: ['Az oszlop a nap legalacsonyabb töltése, 100-ból. Sárga, ami 10 vagy kevesebb. A Garmin becslése, nem mérés.']});
   });
   biztos(() => { /* lassú, több hónapos változás: HRV le, nyugalmi pulzus föl */
     const a = A.ej.map(x => x.HRV).filter(Boolean), p = N.map(x => x.pulz).filter(Boolean); if (a.length < 112 || p.length < 112) return;
     const h1 = atl(a.slice(-28)), h0 = atl(a.slice(-112, -28)), p1 = atl(p.slice(-28)), p0 = atl(p.slice(-112, -28)); if (Math.round(h0) - Math.round(h1) < 2 || Math.round(p1) - Math.round(p0) < 1) return;
-    add({id: 'lassu', nev: 'Lassú változás', hely: 'Hosszú táv', ertek: '', kep: [String(Math.round(h1)), `a HRV-d az utolsó 28 napban, előtte ${Math.round(h0)}. A nyugalmi pulzusod ${Math.round(p0)} helyett ${Math.round(p1)}.`], mondat: `Lassan változik: HRV ${Math.round(h0)} helyett ${Math.round(h1)}, nyugalmi pulzus ${Math.round(p0)} helyett ${Math.round(p1)}.`, rajz: rVonal(simit(a, 28).slice(27), 28) + alatt('28 napos átlag', 'HRV, most'), resz: ['Az utolsó 28 nap az előtte lévő 12 héthez képest. Az okot ebből nem lehet megmondani.', 'Ha tartós marad, vagy panaszod is van mellette, érdemes orvossal megbeszélni.'], jegy: 'la:' + ma().slice(0, 7), suly: 93});
+    add({id: 'lassu', nev: 'Lassú változás', hely: 'Hosszú táv', ertek: '', kep: [String(Math.round(h1)), `a HRV-d az utolsó 28 napban, előtte ${Math.round(h0)}. A nyugalmi pulzusod ${Math.round(p0)} helyett ${Math.round(p1)}.`], mondat: `Úgy tűnik, hónapok óta lassan csökken a HRV-d, ${Math.round(h0)} helyett ${Math.round(h1)}, és nő a nyugalmi pulzusod, ${Math.round(p0)} helyett ${Math.round(p1)}.`, rajz: rVonal(simit(a, 28).slice(27), 28) + alatt('28 napos átlag', 'HRV, most'), resz: ['Az utolsó 4 hetet hasonlítottam az előtte lévő 12-höz. Az okát ebből nem lehet tudni.', 'Ez csak egy észrevétel a te adataidból. Ha így marad, vagy panaszod is van mellette, beszéld meg orvossal.'], jegy: 'la:' + ma().slice(0, 7), suly: 93});
   });
 }

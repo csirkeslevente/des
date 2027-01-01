@@ -26,8 +26,10 @@ function porog(el, ms = 1100, kesl = 0) {
 const mozdit = (x, a, b, ms, kesl, t) => x.animate([a, b], Object.assign({duration: ms / GYORS, delay: kesl / GYORS, easing: KIFUT, fill: 'backwards'}, t));
 /* egy gyűrű körbefut, mögötte sorban kigyúlnak az osztások */
 function gyurul(iv, oszt, ms, kesl) {
-  const c = $$('circle', iv).map(x => ({x, d: parseFloat(x.getAttribute('stroke-dasharray')), e: -parseFloat(x.getAttribute('stroke-dashoffset') || 0), s: x.getAttribute('stroke-dasharray')})), R = c.length ? 2 * Math.PI * +c[0].x.getAttribute('r') : 0;
-  let el = iv.innerHTML.length; futtat(ms, k => {
+  /* az arányt az első rajzoláskor megjegyzi, mert ha futás közben indul újra, a félkész állapotot olvasná vissza */
+  const c = $$('circle', iv).map(x => { const s = x.eredeti = x.eredeti || x.getAttribute('stroke-dasharray'); return {x, d: parseFloat(s), e: -parseFloat(x.getAttribute('stroke-dashoffset') || 0), s}; }), R = c.length ? 2 * Math.PI * +c[0].x.getAttribute('r') : 0;
+  const jel = iv.jel = {}; futtat(ms, k => {
+    if (iv.jel !== jel) return false;
     if (!iv.contains(c[0].x)) { oszt.forEach(o => o.style.opacity = ''); return false; }
     const p = (k >= 1 ? 1 : 1 - Math.pow(1 - k, 3)) * R; c.forEach(q => { const d = szor(p - q.e, 0, q.d); q.x.setAttribute('stroke-dasharray', k >= 1 ? q.s : d.toFixed(1) + ' ' + R.toFixed(1)); q.x.style.opacity = d > 0 ? '' : 0; });
     oszt.forEach((o, i) => o.style.opacity = k >= 1 || i / oszt.length * R <= p ? '' : .25);
