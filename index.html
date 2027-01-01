@@ -329,7 +329,9 @@ html.zarva,html.zarva body{overflow:hidden}
 .kg .fcsik b{font-size:26px}
 .kg .fcsik em{height:10px;border-radius:5px}
 .kg .hetnap i{height:34px;border-radius:8px}
-.tgy{width:min(300px,76vw,38vh);margin:0 auto}
+.tkor{position:relative;width:min(310px,78vw,40vh);margin:0 auto}
+.tgy{display:block;width:100%}
+.tkor .nagy{position:absolute;inset:0;display:grid;place-items:center;font-size:min(64px,16vw,8.2vh);font-weight:600;letter-spacing:-.03em}
 .tjel{justify-content:center;gap:8px 18px;margin-top:20px}
 .kg .link{display:block;width:100%;text-align:center;margin-top:6px;padding:13px 0}
 .mkep{position:relative;display:block;width:100%;text-align:left;padding:30px 0 0}
@@ -343,7 +345,7 @@ html.zarva,html.zarva body{overflow:hidden}
 .kep.egy .kc,.kep.egy .kn{color:var(--egy)}
 .varfej .fej h1,.varfej .lenyeg,.varfej .felso{opacity:0}
 .kep.egy .kg path[stroke="var(--b)"]{stroke:var(--egy)}
-@media (max-height:640px){.kep{padding-bottom:20px}.kn{font-size:76px;margin-top:14px}.km{font-size:19px}.kg{padding-top:14px}.tgy{width:min(210px,36vh)}.kg .erk{padding:7px 0}}
+@media (max-height:640px){.tkor .nagy{font-size:42px}.kep{padding-bottom:20px}.kn{font-size:76px;margin-top:14px}.km{font-size:19px}.kg{padding-top:14px}.tkor{width:min(210px,36vh)}.kg .erk{padding:7px 0}}
 
 /* lépések, energia, hosszú táv */
 .hetv,.tolt{margin:20px 0 4px}
@@ -402,7 +404,7 @@ html.zarva,html.zarva body{overflow:hidden}
 <body>
 <div id="oldal"></div>
 <script>
-const VALT = '4d98db40cc';
+const VALT = 'd938df52d9';
 const CIM = 'https://script.google.com/macros/s/AKfycbyT4xJsHIVqBd8ny01I02X6ocWbuNyF28ZFhUIrOfgCD-WVT0oaGFj2XCE6sgRMdFOSIA/exec';
 const oldal = document.getElementById('oldal');
 const tar = {
@@ -1292,8 +1294,12 @@ function kepek() {
   const lej = F.find(x => x.id === 'lejar'); if (lej && (ujE(lej) || kul(t, lej.lej[0].nap) < 15)) K.push(kep(lej));
   if (ej) {
     const v = F.find(x => x.id === 'vissza'), hi = A.alvasCel - ej.alvas, C = 2 * Math.PI * 68, o = FAZ.reduce((s, z) => s + ej[z[0]], 0) || 1; let el = 0;
-    K.push({c: kul(ej.nap, t) === 0 ? 'Az éjszakád' : 'Utolsó éjszakád, ' + rovid(ej.nap), n: op(ej.alvas), m: (ej.min == null ? 'Ennyit aludtál.' : HAT[ej.min] + ' éjszaka volt.') + (hi > 0 ? ` ${op(hi)} hiányzott a ${orahoz(A.alvasCel)}.` : v && v.gyenge ? ` A regenerációd ${v.gyenge > 1 ? v.gyenge + ' éjszakája' : 'most'} a szokásos alatt van.` : ej.min != null && !ej.jok[3] ? ' A szokottól eltérő időben aludtál el.' : ' A regenerációd rendben van.'),
-      g: `<svg class="tgy" viewBox="0 0 180 180" aria-hidden="true"><g class="osztas" stroke="#ffffff38">${Array.from({length: 60}, (_, k) => `<path d="M90 ${k % 15 ? 6 : 3}V9" transform="rotate(${k * 6} 90 90)"/>`).join('')}</g><g class="iv">${FAZ.map(z => { const d = ej[z[0]] / o * C, r = `<circle cx="90" cy="90" r="68" fill="none" stroke-width="11" stroke-dasharray="${Math.max(d - 2.5, 1)} ${C}" stroke-dashoffset="${-el}" stroke="var(${z[1]})"/>`; el += d; return r; }).join('')}</g></svg><div class="jel h tjel">${FAZ.map(z => `<span style="--c:var(${z[1]})">${z[0] === 'Ébrenlét' ? 'ébren' : z[0] === 'REM' ? 'REM' : z[0].toLowerCase()} ${op(ej[z[0]])}</span>`).join('')}</div>`});
+    const elso = ej.min == null ? '' : HAT[ej.min] + ' éjszaka volt', gye = v && v.gyenge || 0;
+    const mi = hi > 0 ? `${elso ? elso + '. ' : ''}${op(hi)} hiányzott a ${orahoz(A.alvasCel)}.`
+      : gye ? `${elso ? elso + (ej.min > 1 ? ', de úgy' : '. Úgy') : 'Úgy'} tűnik, ${gye > 1 ? gye + ' éjszakája kevésbé pihened ki magad, mint szoktad.' : 'kevésbé pihented ki magad, mint szoktad.'}`
+      : elso && !ej.jok[3] ? elso + '. A szokottól eltérő időben aludtál el.' : elso ? elso + '. Úgy tűnik, ki is pihented magad.' : 'Ennyit aludtál.';
+    K.push({c: kul(ej.nap, t) === 0 ? 'Az éjszakád' : 'Utolsó éjszakád, ' + rovid(ej.nap), n: '', m: mi,
+      g: `<div class="tkor"><svg class="tgy" viewBox="0 0 180 180" aria-hidden="true"><g class="osztas" stroke="#ffffff38">${Array.from({length: 60}, (_, k) => `<path d="M90 ${k % 15 ? 6 : 3}V9" transform="rotate(${k * 6} 90 90)"/>`).join('')}</g><g class="iv">${FAZ.map(z => { const d = ej[z[0]] / o * C, r = `<circle cx="90" cy="90" r="68" fill="none" stroke-width="11" stroke-dasharray="${Math.max(d - 2.5, 1)} ${C}" stroke-dashoffset="${-el}" stroke="var(${z[1]})"/>`; el += d; return r; }).join('')}</g></svg><span class="nagy">${op(ej.alvas)}</span></div><div class="jel h tjel">${FAZ.map(z => `<span style="--c:var(${z[1]})">${z[0] === 'Ébrenlét' ? 'ébren' : z[0] === 'REM' ? 'REM' : z[0].toLowerCase()} ${op(ej[z[0]])}</span>`).join('')}</div>`});
   }
   const fo = fontos(); let cl = 0;
   const koz = ujak().sort((a, b) => (b.id === fo) - (a.id === fo)).filter(x => x.kep && x.id !== 'lejar' && x.id !== 'vissza' && (!x.claude || !cl++)).slice(0, 5 - K.length).map(kep), gy = P ? gyenge(P)[0] : null;
@@ -1381,7 +1387,7 @@ const UTM = {
       ['Sorozat', () => '', `Hány éjszaka óta van meg folyamatosan a ${orak(A.alvasCel)}.`, 'Kimaradt nap megszakítja.'],
       ['Ami feltölt', () => '', 'Mi jár együtt a legmagasabb reggeli töltéssel.', 'Legalább 60 reggel kell hozzá. A legjobb és a legrosszabb harmadot hasonlítja össze.'],
       ['Lassú változás', () => '', 'Hónapok alatt elcsúszó HRV és nyugalmi pulzus.', 'Az utolsó 28 nap az előtte lévő 12 héthez képest. HRV legalább 2-vel lejjebb, pulzus legalább 1-gyel feljebb.'],
-      ['Regeneráció', () => '', 'Hány éjszakája van a HRV a szokásos alatt, és általában mennyi idő alatt áll vissza.', 'A saját korábbi gyenge éjszakáidból.'],
+      ['Regeneráció', () => '', 'Hány éjszakája pihened ki magad kevésbé a szokásosnál, és általában mennyi idő alatt áll helyre.', 'A HRV-dből nézi, a saját korábbi gyenge éjszakáidhoz mérve.'],
       ['Korai kelés, hétvégi csúszás', () => '', 'Mennyit alszol 6 előtti kelésnél, és mennyivel kelsz később hétvégén.', 'A csúszás az utolsó 8 hétből jön.'],
       ['Telefon és alvás', () => A.tel.length >= 60 ? 'kész' : A.tel.length + '/60 nap', 'Rontja-e az éjszakádat a sok telefon.', '60 közös nap kell hozzá, addig gyűlik.'],
       ['Claude vette észre', () => '', 'Olyan összefüggés, amit az oldal magától nem számol.', 'Hétfőnként legfeljebb egy új. Ha nincs érdemi, nem ír semmit.'],

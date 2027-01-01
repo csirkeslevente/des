@@ -25,7 +25,7 @@ const UTM = {
       ['Sorozat', () => '', `Hány éjszaka óta van meg folyamatosan a ${orak(A.alvasCel)}.`, 'Kimaradt nap megszakítja.'],
       ['Ami feltölt', () => '', 'Mi jár együtt a legmagasabb reggeli töltéssel.', 'Legalább 60 reggel kell hozzá. A legjobb és a legrosszabb harmadot hasonlítja össze.'],
       ['Lassú változás', () => '', 'Hónapok alatt elcsúszó HRV és nyugalmi pulzus.', 'Az utolsó 28 nap az előtte lévő 12 héthez képest. HRV legalább 2-vel lejjebb, pulzus legalább 1-gyel feljebb.'],
-      ['Regeneráció', () => '', 'Hány éjszakája van a HRV a szokásos alatt, és általában mennyi idő alatt áll vissza.', 'A saját korábbi gyenge éjszakáidból.'],
+      ['Regeneráció', () => '', 'Hány éjszakája pihened ki magad kevésbé a szokásosnál, és általában mennyi idő alatt áll helyre.', 'A HRV-dből nézi, a saját korábbi gyenge éjszakáidhoz mérve.'],
       ['Korai kelés, hétvégi csúszás', () => '', 'Mennyit alszol 6 előtti kelésnél, és mennyivel kelsz később hétvégén.', 'A csúszás az utolsó 8 hétből jön.'],
       ['Telefon és alvás', () => A.tel.length >= 60 ? 'kész' : A.tel.length + '/60 nap', 'Rontja-e az éjszakádat a sok telefon.', '60 közös nap kell hozzá, addig gyűlik.'],
       ['Claude vette észre', () => '', 'Olyan összefüggés, amit az oldal magától nem számol.', 'Hétfőnként legfeljebb egy új. Ha nincs érdemi, nem ír semmit.'],
