@@ -81,13 +81,13 @@ const UTM = {
   'Hosszú táv': () => ({
     be: 'Ami napról napra nem látszik, csak hónapok alatt. Minden vonal 28 napos átlag.',
     kep: abra(96, `<text x="14" y="50" fill="#f4f1ea" font-size="15">HRV</text><path d="M96 40C120 24 136 26 156 44S196 62 224 66" fill="none" stroke="var(--konnyu)" stroke-width="1.6"/><circle cx="224" cy="66" r="3.2" fill="#fff"/><text x="268" y="51" text-anchor="end" fill="#9c9c9c" font-size="14">51</text><text x="306" y="52" text-anchor="end" fill="#f4f1ea" font-size="19" font-weight="700">44</text>${szamj(160, 22, 1)}${szamj(256, 24, 2)}${szamj(298, 24, 3)}`),
-    ol: ['<b>Vonal:</b> az egész időszak, a végén most.', '<b>Halvány szám:</b> az első 28 nap átlaga.', '<b>Félkövér:</b> az utolsó 28 nap átlaga. Bökj a sorra a havi bontásért.'],
+    ol: ['<b>Vonal:</b> az egész időszak, a végén most.', '<b>Első oszlop:</b> az első 28 nap átlaga.', '<b>Második oszlop:</b> az utolsó 28 nap átlaga. Bökj a sorra a havi bontásért.'],
     sor: TAVL.map(t => [t[0], () => { const l = A[t[1]].map(t[2]).filter(v => v != null); return l.length ? t[3](atl(l.slice(-28))) : ''; }, t[4], '']).concat([['A vonalak magassága', () => '', 'Mindegyik a saját legkisebb és legnagyobb értéke közé van kifeszítve.', 'Két sor magassága ezért nem hasonlítható össze, csak az iránya.']])}),
   'Célszámok': () => ({
     be: 'Minden határ a te döntésed, az indokával együtt. A Des tábla Beállítások lapján írhatod át, utána az oldal magától ahhoz igazodik.',
     sor: A.beall.filter(b => b.ertek).map(b => [b.nev, () => b.ertek, b.sajat || b.kut, b.sajat ? b.kut : ''])}),
   'Kezelés': () => ({
-    be: 'Amit az oldalon csinálhatsz.',
+    be: 'Amit az oldalon csinálhatsz. A Rendezés, a Célok, a Bemutató és ez az útmutató az oldal legalján, a Beállítások és súgó alatt nyílik.',
     sor: [['Bökés', () => '', 'Számra, pontra, sorra vagy csíkos mondatra: kinyílik a részlete. Mellé bökve bezárul.', ''], ['Húzás', () => '', 'Diagramon tartsd nyomva, vagy húzd oldalra az ujjad. Minden szám arra a napra vált.', 'Mellé bökve visszaáll.'], ['Rész címe', () => '', 'Bökj rá, és itt nyílik meg a magyarázata.', ''],
       ['Rendezés', () => '', 'Sorrend, ki és be kapcsolás, új jegyzet blokk. Kikapcsolva az adat megmarad.', `Most ${A.blokkok.filter(b => b.be).length} rész látszik, ${A.blokkok.filter(b => !b.be).length} ki van kapcsolva.`],
       ['Raktár', () => '', 'Kikapcsolt részek: Tanács, Korábbi bejegyzések, Fény (napkelte, napnyugta), Csúcsok (rekordok), Jegyzet.', ''], ['Bemutató', () => '', 'A rövid, kipróbálós változat.', ''],

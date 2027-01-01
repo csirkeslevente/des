@@ -93,7 +93,7 @@ function felugro(e, html, zar) {
   csuk(); const p = document.createElement('div'); p.className = 'felugro'; p.setAttribute('role', 'dialog'); p.innerHTML = '<button aria-label="Bezár">×</button>' + html;
   p.onclick = ev => ev.stopPropagation(); p.firstChild.onclick = csuk; e.append(p); nyitva = {p, zar};
   p.style.top = Math.max(66, (e.offsetHeight - p.offsetHeight) / 2) + 'px';
-  if (!lassu()) { mozdit(p, {transform: 'translateY(22px) scale(.96)'}, {transform: 'none'}, 520, 0, {}); [...p.children].slice(1).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}, 500, 60 + i * 45, {})); rajzok(p, 160); }
+  if (!lassu()) tempoval(ABLAK, () => { mozdit(p, {transform: 'translateY(22px) scale(.96)'}, {transform: 'none'}, 520, 0, {}); [...p.children].slice(1).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}, 500, 60 + i * 45, {})); rajzok(p, 160); });
 }
 /* kijelölés egy diagramon: helyben írja át a részt, mellé bökve visszaáll */
 function kijelol(el, zar) { if (nyitva && nyitva.el === el) return; csuk(); nyitva = {p: {remove() {}}, zar, el}; }
@@ -377,7 +377,12 @@ function kirajzol(o) {
   const er = erkezes();
   const f = document.createElement('footer'); f.className = 'lab';
   const jz = jegyzetek();
-  f.innerHTML = `<nav><button class="gomb">Rendezés</button><button class="gomb">Célok</button><button class="gomb">Bemutató</button><button class="gomb">Útmutató</button></nav><button class="kor h" aria-label="Mikor jött meg az adat"><span class="allapot" style="--p:${MIN[[3, 1, 0][jz.szint]][1]}">${jz.sorok.map(x => `<span>${h(x)}</span>`).join('')}<span class="nap">${er.slice(0, 2).filter(x => x.nap).map(x => `${x.nev} ${rovid(x.nap)}`).join(', ')}</span></span><i></i></button>`;
+  f.innerHTML = `<button class="kor h" aria-label="Mikor jött meg az adat"><span class="allapot" style="--p:${MIN[[3, 1, 0][jz.szint]][1]}">${jz.sorok.map(x => `<span>${h(x)}</span>`).join('')}<span class="nap">${er.slice(0, 2).filter(x => x.nap).map(x => `${x.nev} ${rovid(x.nap)}`).join(', ')}</span></span><i></i></button><button class="tobb" aria-expanded="false"><span>Beállítások és súgó</span><i></i></button><nav hidden><button class="gomb">Rendezés</button><button class="gomb">Célok</button><button class="gomb">Bemutató</button><button class="gomb">Útmutató</button></nav>`;
+  $('.tobb', f).onclick = ev => {
+    const n = $('nav', f), ny = n.hidden; n.hidden = !ny; ev.currentTarget.setAttribute('aria-expanded', ny); if (!ny) return;
+    if (!lassu()) $$('.gomb', n).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}, 420, i * 50, {}));
+    scrollTo({top: document.documentElement.scrollHeight, behavior: lassu() ? 'auto' : 'smooth'});
+  };
   $('.kor', f).onclick = ev => {
     ev.stopPropagation();
     felugro(f, '<b>Mikor jött meg az adat</b>' + erkezes().map(x => `<div class="erk"><span>${x.nev}${x.nap ? ' ' + rovid(x.nap) : ''}<br><span class="h">${h(x.bal)}</span></span><b class="${x.a === 1 || x.a === 3 ? 'sarga' : ''}">${h(x.jobb)}</b></div>`).join(''));

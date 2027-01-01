@@ -11,7 +11,7 @@ const ALL = [
   {raktar: 1, c: 'Raktár', s: 'Öt további rész vár kikapcsolva.', h: 'Csak akkor kerülnek az oldalra, ha bekapcsolod őket.', f: 'Nézz meg hármat', j: 'raktar', db: 3},
   {rend: 1, c: 'Rendezés', s: 'Az oldal a tiéd: húzd, kapcsold, bővítsd.', h: 'Mellette a Célok gomb: mi mennyi, és miért ennyi.', f: 'Nyisd meg, és próbálj ki egy kapcsolót vagy húzást', j: 'rend'},
   {ert: 1, c: 'Értesítés', s: 'Hétfőn 11 órakor szól a telefonod.', h: 'A Parancsok app hozza, amint az időzítést beállítottad. A Claude app nem zavar.', f: 'Bökj az értesítésre', j: 'ert'},
-  {ut: 1, c: 'A gépház', s: 'Az adat magától jön. A te dolgod: ránézni.', h: 'Minden szám magyarázata az oldal alján van, az Útmutatóban.', f: 'Bökj meg három pontot', j: 'ut', db: 3}
+  {ut: 1, c: 'A gépház', s: 'Az adat magától jön. A te dolgod: ránézni.', h: 'Minden szám magyarázata az Útmutatóban van, az oldal legalján.', f: 'Bökj meg három pontot', j: 'ut', db: 3}
 ];
 const PT = [[6, 40], [36, 14], [74, 26], [108, 8], [146, 20], [182, 10], [214, 34], [196, 50], [160, 44], [124, 54], [84, 46], [42, 54]];
 const vonal = (p, zar) => p.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join('') + (zar ? 'Z' : '');
@@ -26,7 +26,7 @@ function cimlap() {
     <div class="gombok">${i ? `<button class="gomb fo">Folytatás, ${i + 1}. lépés</button><button class="gomb">Új játék</button>` : '<button class="gomb fo">Új játék</button>'}<button class="link" style="text-align:center">${all === 'kesz' ? 'Vissza' : 'Kihagyom'}</button>${A ? '<button class="link reszl" style="text-align:center">Részletes útmutató</button>' : ''}</div>`;
   const g = $$('.gomb', l), megy = k => { l.remove(); jatek(k); };
   if (i) { g[0].onclick = () => megy(i); g[1].onclick = () => megy(0); } else g[0].onclick = () => megy(0);
-  $('.link', l).onclick = () => { l.remove(); if (!all) { tar.ki('desJatek', 'kihagyva'); szolj('Az oldal alján bármikor elindíthatod.'); } };
+  $('.link', l).onclick = () => { l.remove(); if (!all) { tar.ki('desJatek', 'kihagyva'); szolj('Az oldal legalján, a Beállítások és súgó alatt bármikor elindíthatod.'); } };
   const rs = $('.reszl', l); if (rs) rs.onclick = () => { if (!all) tar.ki('desJatek', 'kihagyva'); utmutato('Kezdés'); };
   document.body.append(l); g[0].focus({preventScroll: true});
 }
@@ -107,7 +107,7 @@ function vege(kesz, ido) {
   const l = document.createElement('div'); l.className = 'lap cim'; l.setAttribute('role', 'dialog'); const nagy = PT.map(p => [28 + p[0] * 1.54, 90 + p[1] * 5.6]), f = ALL.filter(a => a.j).length, mp = Math.round(ido / 1000);
   l.innerHTML = `<svg class="hatter" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path class="pont" style="animation-delay:1.6s;animation-duration:1.2s" d="${vonal(nagy, 1)}" fill="var(--b)" fill-opacity=".08"/><path d="${vonal(nagy)}" fill="none" stroke="var(--b)" stroke-width="1.5"/><path class="rajzol" style="animation-duration:1.4s" pathLength="1" d="${vonal([nagy[nagy.length - 1], nagy[0]])}" fill="none" stroke="#fff" stroke-width="2"/>${nagy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--b)"/>`).join('')}</svg>
     <div style="position:relative;font-size:32px;font-weight:600;letter-spacing:-.02em">Végigértél.</div><div style="position:relative;display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:36px;margin-top:22px"><div><div class="kozep">${kesz}/${f}</div><div class="h">feladat</div></div><div><div class="kozep">${op(mp)}</div><div class="h">perc</div></div></div>
-    <div class="gombok"><div class="h">Bármikor újra megnézheted, a gomb az oldal alján van.</div><button class="gomb fo">Irány a Des</button></div>`;
+    <div class="gombok"><div class="h">Bármikor újra megnézheted: az oldal legalján, a Beállítások és súgó alatt van.</div><button class="gomb fo">Irány a Des</button></div>`;
   $('.gomb', l).onclick = () => l.remove();
   kirajzol(); document.body.append(l);
 }
@@ -122,7 +122,7 @@ async function ujabb() {
   } catch (x) {}
 }
 ujabb();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { ujabb(); if (A && $('main', oldal)) ujra(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ujabb(); if (A && $('main', oldal)) ujra(true); } });
 
 /* ---------- indulás ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && kulcs && A && !document.body.classList.contains('jatek')) tolt(); });

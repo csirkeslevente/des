@@ -40,7 +40,7 @@ function kepre(i) {
   /* lapozásnál nincs átmenet: a kép azonnal ott van, csak a szám és a rajz fut fel röviden */
   if (regi) regi.remove();
   $('.kepek', O).append(e);
-  if (!lassu()) { GYORS = 2.2; const n = $('.kn span', e); if (n) porog(n, 1100); rajzok($('.kg', e)); GYORS = 1; }
+  if (!lassu()) { GYORS = 2.2; const n = $('.kn span', e); if (n) porog(n, 1100); rajzok($('.kg', e)); GYORS = TEMPO; }
   $$('.tcs i', O).forEach((x, j) => { x.className = j < i ? 'volt' : j === i ? 'most' : ''; });
   if (O.ora) O.ora.cancel(); O.ora = null;
   const b = $('.tcs .most b', O);

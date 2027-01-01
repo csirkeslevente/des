@@ -1,7 +1,9 @@
 /* ---------- mozgás: számok, vonalak, oszlopok. Más effekt nincs ---------- */
 const lassu = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* a pörgetésben minden rajz ennyiszer gyorsabb */
-let GYORS = 1;
+/* tempó, nagyobb szám gyorsabb mozgás. Első betöltéskor nyugodt, alkalmazásváltás után feszes. A felugrók és a pörgetés külön értéket kapnak */
+const ELSO = 1, VISSZA = 2.6, ABLAK = 1.6;
+let TEMPO = ELSO, GYORS = TEMPO;
+const tempoval = (t, f) => { const r = GYORS; GYORS = t; try { f(); } finally { GYORS = r; } };
 const KIFUT = 'cubic-bezier(.16,1,.3,1)';
 const lagy = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
 /* f(0..1), ha false a válasza, leáll */
@@ -50,7 +52,7 @@ function rajzok(e, k = 0) {
 }
 function eletre(e) {
   if (lassu()) return;
-  [...e.children].filter(x => !x.matches('.felugro')).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(22px)'}, {opacity: 1, transform: 'none'}, 850, i * 80, {}));
+  [...e.children].filter(x => !x.matches('.felugro')).forEach((x, i) => mozdit(x, {opacity: 0, transform: `translateY(${GYORS > 2 ? 8 : 22}px)`}, {opacity: 1, transform: 'none'}, 850, i * 80, {}));
   rajzok(e, 180);
 }
 /* szavanként beúszó mondat, a szöveg maga nem változik */
@@ -62,7 +64,7 @@ function szavak(el, kesl = 0) {
 /* minden megnyitáskor egyszer, amikor a rész a képre kerül */
 const varat = () => { if (!lassu() && window.IntersectionObserver) $$('main .b', oldal).forEach(e => e.classList.add('var')); };
 function indit() {
-  const o = window.IntersectionObserver && new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { o.unobserve(x.target); x.target.classList.remove('var'); eletre(x.target); } }), {threshold: .22});
+  const o = window.IntersectionObserver && new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { o.unobserve(x.target); x.target.classList.remove('var'); eletre(x.target); } }), {threshold: .12});
   $$('.b.var', oldal).forEach(e => o.observe(e));
 }
 function fejMozog() {
@@ -70,4 +72,4 @@ function fejMozog() {
   mozdit(c, {letterSpacing: '.9em', opacity: 0}, {letterSpacing: '.42em', opacity: 1}, 1100, 0, {}); if (q) szavak(q, 150);
   $$('.felso .kiem', oldal).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(16px)'}, {opacity: 1, transform: 'none'}, 800, 350 + i * 90, {}));
 }
-const ujra = () => { if (O || nyitva || $('.lap') || document.body.classList.contains('jatek')) return; varat(); fejMozog(); requestAnimationFrame(indit); };
+const ujra = vissza => { if (O || nyitva || $('.lap') || document.body.classList.contains('jatek')) return; TEMPO = GYORS = vissza === true ? VISSZA : ELSO; varat(); fejMozog(); requestAnimationFrame(indit); };

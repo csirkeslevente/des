@@ -152,6 +152,10 @@ details[open] summary h2:after{content:"\2212"}
 .erk>b{white-space:nowrap}
 .lab nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .lab nav .gomb{padding:14px 4px;white-space:nowrap}
+.lab nav[hidden]{display:none}
+.lab .tobb{display:flex;justify-content:space-between;align-items:center;width:100%;margin:10px 0 0;padding:18px 0;border-top:1px solid var(--vonal);text-align:left;font-weight:500}
+.lab .tobb i{width:8px;height:8px;margin:-4px 4px 0 0;border-right:1.5px solid var(--hal);border-bottom:1.5px solid var(--hal);transform:rotate(45deg);transition:transform .2s}
+.lab .tobb[aria-expanded=true] i{transform:rotate(-135deg);margin-top:4px}
 
 /* teljes képernyős rétegek */
 .lap{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
@@ -234,7 +238,7 @@ button.lenyeg i{flex:none;width:9px;height:9px;margin:-5px 5px 0 0;border:solid 
 .szo{display:inline-block}
 .gomb,.kiem,.kip,.gy,.fazisok button,button.lenyeg{transition:transform .28s cubic-bezier(.16,1,.3,1)}
 .gomb:active,.kiem:active,.kip:active,.gy:active,.fazisok button:active,button.lenyeg:active{transform:scale(.97)}
-.lap:not(.cim){animation:lapfel .55s cubic-bezier(.16,1,.3,1)}
+.lap:not(.cim){animation:lapfel .35s cubic-bezier(.16,1,.3,1)}
 @keyframes lapfel{from{transform:translateY(60px);opacity:0}}
 .csik i,.osz span{transition:opacity .25s}
 
@@ -345,10 +349,14 @@ html.zarva,html.zarva body{overflow:hidden}
 .erk.jon{color:var(--hal)}
 .erk b{white-space:nowrap}
 .tavl{display:grid;gap:2px;margin-top:8px}
-.tavl button{display:grid;grid-template-columns:120px minmax(0,1fr) 106px;gap:10px;align-items:center;min-height:46px;text-align:left;transition:transform .28s cubic-bezier(.16,1,.3,1)}
-.tavl svg{display:block;width:100%;overflow:visible}
-.tv{display:flex;align-items:baseline;gap:9px;justify-content:flex-end;white-space:nowrap;min-width:84px}
-.tv b{font:700 17px/1 var(--kerek);font-variant-numeric:tabular-nums}
+.tavl button,.tsor,.tfej{display:grid;grid-template-columns:minmax(118px,auto) minmax(0,1fr) 46px 50px;gap:10px;align-items:center}
+.tsor{min-height:44px}
+.felugro .tsor,.felugro .tfej{grid-template-columns:64px minmax(0,1fr) 54px 60px}
+.tavl button{min-height:46px;text-align:left;transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.tavl button>.h,.tavl button>b,.tsor>.h,.tsor>b,.tfej span{text-align:right;white-space:nowrap}
+.tavl button>.h,.tsor>.h{font-size:15px;font-variant-numeric:tabular-nums}
+.tavl button>b,.tsor>b{font:700 17px/1 var(--kerek);font-variant-numeric:tabular-nums}
+@media(max-width:350px){.tavl button,.tsor,.tfej{grid-template-columns:100px minmax(0,1fr) 40px 48px;gap:8px}.tavl button>span:first-child{font-size:14px}}
 .tengely.egyen span{color:var(--hal);line-height:1.45;font-size:11px}
 
 /* útmutató */
