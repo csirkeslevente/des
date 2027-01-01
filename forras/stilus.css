@@ -60,6 +60,7 @@ svg.forma{width:100%;height:auto;overflow:visible}
 .app em{height:4px;border-radius:2px;background:var(--vonal2);position:relative;overflow:hidden}
 .app em:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--b)}
 .app .n{text-align:right;font-size:13px}
+@media(max-width:350px){.app{grid-template-columns:minmax(0,1fr) 34px 50px;gap:9px}}
 
 /* felugró */
 .felugro{position:absolute;left:-10px;right:-10px;z-index:5;border-radius:20px;padding:18px;box-shadow:0 12px 32px -14px #0009;}
@@ -149,7 +150,7 @@ details[open] summary h2:after{content:"\2212"}
 .allapot>.nap{opacity:.75}
 .erk{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--vonal);line-height:1.4}
 .erk>b{white-space:nowrap}
-.lab nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lab nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .lab nav .gomb{padding:14px 4px;white-space:nowrap}
 
 /* teljes képernyős rétegek */
@@ -325,3 +326,51 @@ html.zarva,html.zarva body{overflow:hidden}
 .varfej .fej h1,.varfej .lenyeg,.varfej .felso{opacity:0}
 .kep.egy .kg path[stroke="var(--b)"]{stroke:var(--egy)}
 @media (max-height:640px){.kep{padding-bottom:20px}.kn{font-size:76px;margin-top:14px}.km{font-size:19px}.kg{padding-top:14px}.tgy{width:min(210px,36vh)}.kg .erk{padding:7px 0}}
+
+/* lépések, energia, hosszú táv */
+.hetv,.tolt{margin:20px 0 4px}
+.hetek{margin-top:30px;height:64px;position:relative}
+.csik .cv{position:absolute;left:0;right:0;border-top:1px dashed #ffffff66;transform-origin:0 50%}
+.utg{display:block;width:100%;text-align:left;margin-top:30px;transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.utg:active,.tavl button:active{transform:scale(.98)}
+.utv{display:block;margin:10px 0 4px}
+.utsz{margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.utsz b{font:700 19px/1 var(--kerek);white-space:nowrap}
+.teny{margin-top:28px;gap:10px;align-items:flex-start}
+.teny button{min-width:0;text-align:center}
+.teny b{white-space:nowrap}
+.teny .h{display:block;line-height:1.3}
+.fejl{margin:26px 0 2px}
+.toltl .app{width:100%;text-align:left;border-top:0}
+.erk.jon{color:var(--hal)}
+.erk b{white-space:nowrap}
+.tavl{display:grid;gap:2px;margin-top:8px}
+.tavl button{display:grid;grid-template-columns:120px minmax(0,1fr) 106px;gap:10px;align-items:center;min-height:46px;text-align:left;transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.tavl svg{display:block;width:100%;overflow:visible}
+.tv{display:flex;align-items:baseline;gap:9px;justify-content:flex-end;white-space:nowrap;min-width:84px}
+.tv b{font:700 17px/1 var(--kerek);font-variant-numeric:tabular-nums}
+.tengely.egyen span{color:var(--hal);line-height:1.45;font-size:11px}
+
+/* útmutató */
+.lap.utm{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:0}
+.ufej{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:calc(18px + env(safe-area-inset-top))}
+.ufej>div:first-child{display:flex;justify-content:space-between;align-items:baseline}
+.ufej b{font-size:19px}
+.uchip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -20px 0;padding:4px 20px 12px;border-bottom:1px solid var(--vonal)}
+.uchip::-webkit-scrollbar{display:none}
+.uchip button{flex:none;padding:9px 13px;border-radius:11px;color:var(--hal);font-size:14px;font-weight:500}
+.uchip button[aria-pressed=true]{background:#ffffff14;color:var(--sz)}
+.utart{padding:22px 0 10px}
+.utart h3{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:0}
+.ube{font-size:16px;line-height:1.45;margin:8px 0 0;text-wrap:pretty}
+.uabra{display:block;width:100%;margin:22px 0 4px;overflow:visible}
+.uol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.uol li{display:grid;grid-template-columns:20px 1fr;gap:12px;line-height:1.45}
+.uol li>b{width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.3px solid var(--sz);font-size:12px;line-height:17.4px;text-align:center}
+.usorok{margin-top:26px}
+.usor{border-top:1px solid var(--vonal);padding:14px 0}
+.usor>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.usor .n{color:var(--b);font:700 17px/1.1 var(--kerek);white-space:nowrap}
+.usor p{margin:5px 0 0;line-height:1.45;text-wrap:pretty}
+.utart .gomb{width:100%;margin-top:18px}
+.b h2{cursor:pointer}

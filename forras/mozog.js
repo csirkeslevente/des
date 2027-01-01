@@ -1,24 +1,27 @@
 /* ---------- mozgás: számok, vonalak, oszlopok. Más effekt nincs ---------- */
 const lassu = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* a pörgetésben minden rajz ennyiszer gyorsabb */
+let GYORS = 1;
 const KIFUT = 'cubic-bezier(.16,1,.3,1)';
 const lagy = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
 /* f(0..1), ha false a válasza, leáll */
 function futtat(ms, f, kesl = 0) {
   if (lassu()) { f(1); return; }
-  let t0 = null; if (f(0) === false) return;
+  ms /= GYORS; kesl /= GYORS; let t0 = null; if (f(0) === false) return;
   const lep = t => { if (t0 == null) t0 = t + kesl; const k = szor((t - t0) / ms, 0, 1); if (f(k) !== false && k < 1) requestAnimationFrame(lep); };
   requestAnimationFrame(lep);
 }
 /* szám felfutása. Ha közben más írja át, például húzásnál, azonnal elengedi */
 function porog(el, ms = 1100, kesl = 0) {
-  const s = el.pv && el.pu === el.textContent ? el.pv : el.textContent, ora = el.hasAttribute('data-ora'), n = s.match(/^(\d{1,2}):(\d\d)$/), t = s.match(/^(\d+)\/(\d+)$/), e = s.match(/^(\d[\d\u00a0]*)(\D*)$/); let f;
+  const s = el.pv && el.pu === el.textContent ? el.pv : el.textContent, ora = el.hasAttribute('data-ora'), n = s.match(/^(\d{1,2}):(\d\d)$/), t = s.match(/^(\d+)\/(\d+)$/), e = s.match(/^(\d[\d\u00a0]*)(\D*)$/), td = s.match(/^(\d+),(\d)(\D*)$/); let f;
   if (n) { const v = +n[1] * 60 + +n[2], a = ora ? v - 75 : v * .3; f = k => (ora ? oraki : op)(a + (v - a) * k); }
   else if (t) f = k => Math.round(t[1] * k) + '/' + t[2];
+  else if (td) { const v = +(td[1] + '.' + td[2]); f = k => (v * k).toFixed(1).replace('.', ',') + td[3]; }
   else if (e) { const v = +e[1].replace(/\D/g, ''); f = k => ezres(Math.round(v * k)) + e[2]; if (v < 1000) { const g = f; f = k => g(k).replace(/\u00a0(?=\d)/g, ''); } }
   else return;
   el.pv = s; let u = el.textContent; futtat(ms, k => { if (el.textContent !== u) return false; u = k >= 1 ? s : f(lagy(k)); el.pu = el.textContent = u; }, kesl);
 }
-const mozdit = (x, a, b, ms, kesl, t) => x.animate([a, b], Object.assign({duration: ms, delay: kesl, easing: KIFUT, fill: 'backwards'}, t));
+const mozdit = (x, a, b, ms, kesl, t) => x.animate([a, b], Object.assign({duration: ms / GYORS, delay: kesl / GYORS, easing: KIFUT, fill: 'backwards'}, t));
 /* egy gyűrű körbefut, mögötte sorban kigyúlnak az osztások */
 function gyurul(iv, oszt, ms, kesl) {
   const c = $$('circle', iv).map(x => ({x, d: parseFloat(x.getAttribute('stroke-dasharray')), e: -parseFloat(x.getAttribute('stroke-dashoffset') || 0), s: x.getAttribute('stroke-dasharray')})), R = c.length ? 2 * Math.PI * +c[0].x.getAttribute('r') : 0;
@@ -32,9 +35,9 @@ function gyurul(iv, oszt, ms, kesl) {
 function rajzok(e, k = 0) {
   if (lassu()) return;
   const sor = (s, f) => $$(s, e).forEach(f), no = (x, i, ms, l) => mozdit(x, {transform: 'scaleY(0)'}, {transform: 'none'}, ms, k + i * l, {});
-  sor('.nagy,.kozep,.fazisok b,.fcsik b,.erk>b,.app .n,.kiem b', x => { if (!x.children.length) porog(x, 1200, k); });
+  sor('.nagy,.kozep,.utsz b,.tavl b,.fazisok b,.fcsik b,.erk>b,.app .n,.kiem b', x => { if (!x.children.length) porog(x, 1200, k); });
   $$('.csik,.foszl', e).forEach(c => { const l = $$('i', c), q = l.length > 40 ? 3 : l.length > 12 ? 20 : 60; l.forEach((x, i) => no(x, i, 800, q)); });
-  sor('.foszl em,.osz em', x => mozdit(x, {transform: 'scaleX(0)'}, {transform: 'none'}, 1100, k + 450, {}));
+  sor('.foszl em,.osz em,.csik .cv', x => mozdit(x, {transform: 'scaleX(0)'}, {transform: 'none'}, 1100, k + 450, {}));
   sor('.osz button span', (x, i) => mozdit(x, {clipPath: 'inset(100% 0 0 0 round 5px)'}, {clipPath: 'inset(0 0 0 0 round 5px)'}, 950, k + i * 75, {}));
   sor('.app em,.fcsik em', (x, i) => mozdit(x, {transform: 'scaleX(0)'}, {transform: 'none'}, 950, k + 150 + i * 80, {pseudoElement: '::before'}));
   sor('.hal i', x => mozdit(x, {transform: 'scaleX(0)'}, {transform: 'none'}, 1200, k + 200, {}));

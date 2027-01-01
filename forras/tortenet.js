@@ -34,15 +34,13 @@ function kepek() {
     te ? {c: 'Egy dolog a hétre', m: te.sz + '.', g: te.ig ? `<p class="h" style="margin:0 0 22px">${te.ig === t ? 'Ma jár le.' : `${nagyk(HOSSZU[nap(te.ig).getUTCMonth()])} ${nap(te.ig).getUTCDate()}-ig, még ${kul(t, te.ig)} nap.`}</p>` : '', veg: 1, kis: 1} : {c: 'Ennyi a mai', m: mondat(), g: '', veg: 1, kis: 1});
 }
 const ossz_jegy = () => '3' + (A.ej.length ? A.ej[A.ej.length - 1].nap : ma()) + ((A.utolso('lényeg')[0] || {}).nap || '');
-function kepre(i, ir = 1) {
-  if (!O) return; const k = O.k[i], regi = $('.kep:not(.megy)', O), e = document.createElement('div'); if (!k) return; O.i = i;
+function kepre(i) {
+  if (!O) return; const k = O.k[i], regi = $('.kep', O), e = document.createElement('div'); if (!k) return; O.i = i;
   e.className = 'kep' + (k.n ? '' : ' nagyszov') + (k.x && k.x.id === O.fo ? ' egy' : ''); e.innerHTML = `<div class="kc">${h(k.c)}</div>${k.n ? `<div class="kn${k.n.length > 5 ? ' hosszu' : ''}"><span>${h(k.n)}</span></div>` : ''}<p class="km">${h(k.m)}</p><div class="kg">${k.g || ''}${k.veg ? `<button class="gomb fo tovabb">Irány a Des</button>${k.kis ? '<button class="link kezd">Heti kísérlet indítása</button>' : ''}` : ''}</div>`;
-  if (regi) { regi.classList.add('megy'); if (lassu()) regi.remove(); else regi.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: `translateX(${-36 * ir}px) scale(.985)`}], {duration: 360, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards'}).onfinish = () => regi.remove(); }
+  /* lapozásnál nincs átmenet: a kép azonnal ott van, csak a szám és a rajz fut fel röviden */
+  if (regi) regi.remove();
   $('.kepek', O).append(e);
-  if (!lassu()) {
-    const k0 = regi ? 320 : 260; [...e.children].forEach((x, j) => mozdit(x, {opacity: 0, transform: `translate(${regi ? 30 * ir : 0}px,${regi ? 0 : 26}px)`}, {opacity: 1, transform: 'none'}, 1000, k0 + j * 120, {}));
-    const n = $('.kn span', e); if (n) porog(n, 1700, k0 + 120); szavak($('.km', e), k0 + 380); rajzok($('.kg', e), k0 + 620);
-  }
+  if (!lassu()) { GYORS = 2.2; const n = $('.kn span', e); if (n) porog(n, 1100); rajzok($('.kg', e)); GYORS = 1; }
   $$('.tcs i', O).forEach((x, j) => { x.className = j < i ? 'volt' : j === i ? 'most' : ''; });
   if (O.ora) O.ora.cancel(); O.ora = null;
   const b = $('.tcs .most b', O);
@@ -57,7 +55,7 @@ function valaszt(e) {
   g.innerHTML = KIS.map(k => `<button class="gomb kisg">${h(k)}</button>`).join(''); if (!lassu()) $$('.kisg', g).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'none'}, 700, i * 70, {}));
   $$('.kisg', g).forEach(b => b.onclick = async ev => { ev.stopPropagation(); $$('.kisg', g).forEach(z => z.disabled = true); if (await kuld({mit: 'jegyzet', tema: 'kísérlet', szoveg: b.textContent})) { szolj('Elindult. Hét éjszaka múlva itt az eredmény.'); osszZar(); } else $$('.kisg', g).forEach(z => z.disabled = false); });
 }
-const lepj = d => { if (!O || O.megy) return; const j = O.i + d; if (j >= 0 && j < O.k.length) kepre(j, d); };
+const lepj = d => { if (!O || O.megy) return; const j = O.i + d; if (j >= 0 && j < O.k.length) kepre(j); };
 const allj = a => { if (!O) return; O.all = a; O.classList.toggle('all', a); if (O.ora && O.ora.playState !== 'finished') a ? O.ora.pause() : O.ora.play(); };
 /* új adat jött, miközben nyitva van: csak akkor kezdi elölről, ha új éjszaka vagy új heti üzenet érkezett */
 function osszTolt() { if (O && O.jegy !== ossz_jegy()) { O.jegy = ossz_jegy(); tar.ki('desOssz', O.jegy); O.k = kepek(); O.fo = fontos(); csikok(); kepre(0); } }
