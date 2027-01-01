@@ -2,7 +2,6 @@
 const lassu = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KIFUT = 'cubic-bezier(.16,1,.3,1)';
 const lagy = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
-const rugo = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.1 * Math.pow(k - 1, 3) + 1.1 * Math.pow(k - 1, 2);
 /* f(0..1), ha false a válasza, leáll */
 function futtat(ms, f, kesl = 0) {
   if (lassu()) { f(1); return; }
