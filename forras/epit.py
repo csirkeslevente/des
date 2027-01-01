@@ -1,6 +1,6 @@
 import re
 f=open('/home/claude/des-repo/index.html').read() if False else ''
-css=open('stilus.css').read(); js=open('app.js').read()+open('feltunt.js').read()+open('jatek.js').read()
+css=open('stilus.css').read(); js=open('app.js').read()+open('mozog.js').read()+open('feltunt.js').read()+open('tortenet.js').read()+open('jatek.js').read()
 import hashlib
 valt=hashlib.sha256((css+js).encode()).hexdigest()[:10]; js="const VALT = '"+valt+"';\n"+js; open('../valtozat.txt','w').write(valt)
 html=f'''<!doctype html>

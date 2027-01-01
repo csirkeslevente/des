@@ -1,7 +1,7 @@
 /* ---------- bemutató, tíz lépés ---------- */
 const ALL = [
-  {ossz: 1, c: 'Összefoglaló', s: 'Naponta egyszer magától kinyílik.', h: 'Elöl az utolsó éjszakád, alatta csak az, ami figyelmet kér. Bezárva a fejlécbe megy össze.', f: 'Bökj egy sorra', j: 'sor'},
-  {n: 'Ami feltűnt', c: 'Ami feltűnt', s: 'Itt szól a Des, ha talált valamit.', h: 'Ami új, az sárga ponttal elöl marad, amíg meg nem nyitod. Ha nincs új, naponta más kerül nagyban ide.', f: 'Nyiss meg kettőt', j: 'feltunt', db: 2},
+  {ossz: 1, c: 'Napi pörgetés', s: 'Naponta egyszer magától lepörög, képenként egy dolog.', h: 'Jobbra bökve a következő, balra az előző, nyomva tartva megáll. A fejlécre bökve újranézheted.', f: 'Bökj kétszer a képre', j: 'sor', db: 2},
+  {kiem: 1, c: 'Kiemelt mondat', s: 'Ami a pörgetésben volt, a helyén is ott van.', h: 'Ha pont van előtte, akkor új. Kékből mindig csak egy van: az aznapi legfontosabb.', f: 'Bökj a csíkos mondatra', j: 'feltunt'},
   {n: 'Heti összesítő', c: 'Heti összesítő', s: 'Öt dolog, amin te tudsz alakítani.', h: 'Minél messzebbre ér, annál több nap sikerült. A szürke vonal a múlt heted, a kipihentség az eredmény.', f: 'Bökj két pontra', j: 'forma', db: 2},
   {n: 'Alvás', c: 'Alvás', s: 'Az utolsó 7 éjszakád átlaga.', h: 'Alul az utolsó 30 éjszakád. Húzd végig rajtuk az ujjad, és a gyűrű mutatja.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
   {n: 'Képernyőidő', c: 'Képernyőidő', s: 'Minden oszlop egy nap, színekre bontva.', h: 'Az eszközök, például a Waze, külön vannak. A szaggatott vonal a közösségi kereted.', f: 'Bökj két napra', j: 'nap', db: 2},
@@ -59,14 +59,18 @@ function allas() {
   J.k.className = 'kartya'; void J.k.offsetWidth; J.k.classList.add('uj');
   J.k.innerHTML = `<div><h3>${a.c}</h3><p>${a.s}</p><p class="h">${a.h}</p>${a.f ? `<div class="feladat"><span>${a.f}</span><span class="n h" style="margin-left:auto"></span></div>` : '<div style="height:14px"></div>'}<button class="gomb${a.j ? '' : ' fo'}">${a.j ? 'Átugrom' : 'Tovább'}</button></div>`;
   $('.gomb', J.k).onclick = () => { if (utolso) return kilep(vege.bind(null, J.kesz, Date.now() - J.kezd)); J.i++; allas(); };
-  if (a.n) {
-    const e = $$('.b').find(x => x.dataset.nev === a.n);
-    if (e) { e.classList.add('cel'); requestAnimationFrame(() => e.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'})); return; }
+  if (a.n || a.kiem) {
+    const e = a.kiem ? ($$('.b').find(x => $('.kiem', x) && x.dataset.nev === 'Alvás') || ($('.b .kiem') || {closest() {}}).closest('.b')) : $$('.b').find(x => x.dataset.nev === a.n);
+    if (e) { e.classList.add('cel'); const cel = a.kiem ? $('.kiem', e) : e; if (a.kiem) cel.style.scrollMarginTop = '330px'; requestAnimationFrame(() => cel.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'})); return; }
   }
   const s = document.createElement('div'); s.className = 'szin'; const d = document.createElement('div'); s.append(d); document.body.append(s);
   if (a.ossz) osszSzin(d); else if (a.raktar) raktarSzin(d); else if (a.rend) rendSzin(d); else if (a.ert) ertSzin(d); else if (a.ut) utSzin(d);
 }
-function osszSzin(d) { d.innerHTML = '<div class="osszt" style="padding:0">' + osszBelso() + '</div>'; $$('.osor', d).forEach(b => b.onclick = () => jel('sor')); }
+function osszSzin(d) {
+  const K = kepek(); let i = 0; d.classList.add('mintakep');
+  const fest = () => { const k = K[i % K.length]; d.innerHTML = `<button class="mkep" aria-label="Következő kép"><div class="tcs">${K.map((_, j) => `<i class="${j <= i % K.length ? 'volt' : ''}"><b></b></i>`).join('')}</div><div class="kc">${h(k.c)}</div>${k.n ? `<div class="kn"><span>${h(k.n)}</span></div>` : ''}<p class="km">${h(k.m)}</p></button>`; const n = $('.kn span', d); if (n) porog(n, 1100); szavak($('.km', d), 120); $('.mkep', d).onclick = () => { i++; fest(); jel('sor'); }; };
+  fest();
+}
 function raktarSzin(d) {
   const t = [['Tanács', 'A hétfői két tanács külön is.', 'szöveg'], ['Napló', 'A régi hetek.', 'szöveg', 'Korábbi bejegyzések'], ['Fény', 'Meddig van világos odakint.', 'rajz'], ['Csúcsok', 'A rekordjaid, maguktól.', 'rajz'], ['Jegyzet', 'Gyors sor magadnak.', 'jegyzet']];
   d.innerHTML = `<div class="valt" style="gap:0;justify-content:space-between;margin-bottom:6px">${t.map(x => `<button aria-pressed="false" style="font:500 15px var(--sans);margin:0">${x[0]}</button>`).join('')}</div><div class="hely"><div class="ures h" style="margin-top:14px;padding:60px 16px">Válassz egyet fent.</div></div>`;
