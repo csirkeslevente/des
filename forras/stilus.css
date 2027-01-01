@@ -389,11 +389,11 @@ html.zarva,html.zarva body{overflow:hidden}
 .utart .gomb{width:100%;margin-top:18px}
 .b h2{cursor:pointer}
 /* homorú felület, icipicit: közeli perem árnyék, túlsó perem fény */
-:root{--homv:linear-gradient(90deg,#0000005c,#0000 46%,#fff0 54%,#ffffff42);--homh:linear-gradient(180deg,#00000066,#0000 46%,#fff0 54%,#ffffff47)}
+:root{--homv:linear-gradient(90deg,#0000001c,#0000 46%,#fff0 54%,#ffffff14);--homh:linear-gradient(180deg,#0000001f,#0000 46%,#fff0 54%,#ffffff15)}
 .csik i,.foszl i{background-image:var(--homv)!important}
 .osz span{position:relative}
-.osz span:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00000061,#0000 22%,#fff0 78%,#ffffff33),linear-gradient(180deg,#00000038,#0000 14px);pointer-events:none}
+.osz span:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000001d,#0000 22%,#fff0 78%,#ffffff0f),linear-gradient(180deg,#00000011,#0000 14px);pointer-events:none}
 .app em:before,.fcsik em:before,.hal i{background-image:var(--homh)!important}
-.app em,.fcsik em,.hal,.fazisok .sav{box-shadow:inset 0 1px 1.5px #0009}
-.potty i,.hetnap i{box-shadow:inset 0 1.5px 2px #00000080,inset 0 -1px 1px #ffffff3d}
+.app em,.fcsik em,.hal,.fazisok .sav{box-shadow:inset 0 1px 1.5px #0000002e}
+.potty i,.hetnap i{box-shadow:inset 0 1.5px 2px #00000026,inset 0 -1px 1px #ffffff12}
 .terkep:has(.e[opacity=".35"]) .homs,.tolt:has(.e[opacity=".35"]) .homs{opacity:.25}
