@@ -53,7 +53,7 @@ function kepre(i, ir = 1) {
   jel('kep', i);
 }
 function valaszt(e) {
-  const g = $('.kg', e); $('.kc', e).textContent = 'Heti kísérlet'; $('.km', e).textContent = 'Egy dolog, hét nap. A végén kiderül, látszott e bármi.'; e.classList.add('valasztas');
+  const g = $('.kg', e); $('.kc', e).textContent = 'Heti kísérlet'; $('.km', e).textContent = 'Egy dolog, hét nap. A végén kiderül, látszott-e bármi.'; e.classList.add('valasztas');
   g.innerHTML = KIS.map(k => `<button class="gomb kisg">${h(k)}</button>`).join(''); if (!lassu()) $$('.kisg', g).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'none'}, 700, i * 70, {}));
   $$('.kisg', g).forEach(b => b.onclick = async ev => { ev.stopPropagation(); $$('.kisg', g).forEach(z => z.disabled = true); if (await kuld({mit: 'jegyzet', tema: 'kísérlet', szoveg: b.textContent})) { szolj('Elindult. Hét éjszaka múlva itt az eredmény.'); osszZar(); } else $$('.kisg', g).forEach(z => z.disabled = false); });
 }
