@@ -160,18 +160,13 @@ const B = {
     const K = kipihent(), kj = K.filter(d => d[2]).length;
     e.innerHTML = fejlec('Heti összesítő', '<span class="h">utolsó 7 nap</span>') + `<svg class="forma" viewBox="-20 -14 390 282">${s}</svg><div class="jel h kozepre"><span style="--c:var(--konnyu)">ez a hét, ${osszes(P)}% sikerült</span>${regi ? `<span style="--c:#757575">múlt hét, ${osszes(regi)}%</span>` : ''}</div><p class="h magy kozepre">Minél kijjebb ér egy pont, annál több napon sikerült. A kör széle: mind a 7.</p>` +
       (K.length ? `<button class="kip"><span>Kipihentség<br><span class="h">ennyi jó reggeled volt</span></span><span class="potty">${K.map(d => `<i class="${d[2] ? 'jo' : ''}"></i>`).join('')}</span><b class="kozep">${kj}/${K.length}</b></button>` : '');
-    /* egy fehér pont indul fentről, húzza maga után a vonalat, és minden csúcson ott hagy egy pontot. A szám akkor áll be, amikor odaér */
+    /* előbb a pontok jelennek meg egymás után, a számukkal együtt, utána fut végig közöttük a vonal */
     $('.forma', e).mozog = k => {
-      const v = $('.forma', e), a = $('.alak', v), cs = $$('.csucs', v), H = a.getTotalLength(), IDO = 1900, las = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, ol = most.map((r, i) => { const p = pt(i, r), q = pt((i + 1) % n, most[(i + 1) % n]); return Math.hypot(q[0] - p[0], q[1] - p[1]); });
-      let s0 = 0; const er = most.map((_, i) => { const f = s0 / H; s0 += ol[i]; let t = 0; while (t < 1 && las(t) < f) t += .01; return k + 250 + t * IDO; });
-      $$('.fejp', v).forEach(x => x.remove()); const fp = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); fp.setAttribute('class', 'fejp'); fp.setAttribute('r', 3.6); fp.setAttribute('fill', '#fff'); a.after(fp);
-      const m = $('.mult', v); if (m) mozdit(m, {opacity: 0}, {opacity: 1}, 700, k, {});
-      cs.forEach((x, i) => mozdit(x, {opacity: 0}, {opacity: 1}, 260, er[i], {}));
-      $$('.szam', v).forEach((x, i) => porog(x, 700, Math.max(0, er[i] - 350)));
-      futtat(IDO, t => {
-        if (!v.isConnected || fp.parentNode !== a.parentNode) return false; const d = las(t) * H, p = a.getPointAtLength(t >= 1 ? 0 : d);
-        a.style.strokeDasharray = t >= 1 ? '' : d.toFixed(1) + ' ' + H.toFixed(1); fp.setAttribute('cx', p.x); fp.setAttribute('cy', p.y); if (t >= 1) fp.remove();
-      }, k + 250);
+      const v = $('.forma', e), a = $('.alak', v), H = a.getTotalLength(), LEP = 190, kezd = k + 250, las = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, jel = {}; v.jel = jel;
+      const m = $('.mult', v); if (m) mozdit(m, {opacity: 0}, {opacity: 1}, 600, k, {});
+      $$('.csucs', v).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'scale(.2)'}, {opacity: 1, transform: 'scale(1)'}, 420, kezd + i * LEP, {}));
+      $$('.szam', v).forEach((x, i) => porog(x, 600, kezd + i * LEP));
+      futtat(900, t => { if (!v.isConnected || v.jel !== jel) return false; a.style.strokeDasharray = t >= 1 ? '' : (las(t) * H).toFixed(1) + ' ' + (H + 1).toFixed(1); }, kezd + n * LEP + 120);
     };
     const napok = l => `<div class="hetnap">${l.map(d => `<div class="${d[2] ? 'jo' : ''}"><i></i><b>${d[1]}</b><span class="h">${d[0]}</span></div>`).join('')}</div>`;
     bokes(e, 'g[data-i]', (g, i) => {
@@ -332,7 +327,7 @@ function nap_(d) {
 const helyi = d => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Budapest', dateStyle: 'short', timeStyle: 'short'}).format(d);
 const masnap = (s, n) => new Date(nap(s).getTime() + n * 864e5).toISOString().slice(0, 10);
 const idopont = s => { if (/T.*Z$/.test(s)) s = helyi(new Date(s)); const m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2}):(\d{2})/); return m ? {nap: iso(s), perc: +m[4] * 60 + +m[5]} : null; };
-const ALV = 555, ALVIG = 720; /* az éjszaka első nézése 9:15, az ötödik újrapróba 11:45 */
+const ALV = 555, UJRA = 60, ALVIG = ALV + 5 * UJRA + 15; /* az éjszaka első nézése 9:15, utána óránként, az ötödik újrapróba 14:15 */
 /* minden sor: név, az utolsó megjött nap, állapot (0 rendben, 1 késett, 2 még próbálja, 3 hiányzik), két rövid szöveg */
 function erkezes() {
   const [t, o] = helyi(new Date()).split(' '), most = perc(o), ut = l => l.length ? l[l.length - 1] : null;
@@ -347,7 +342,7 @@ function erkezes() {
   const hn = nap(t).getUTCDay() || 7, het = masnap(t, 1 - hn - (hn === 1 && most < 630 ? 7 : 0)), he = ut(A.msg.filter(m => m.tema === 'lényeg').map(m => ({nap: m.nap})).sort((x, y) => x.nap < y.nap ? -1 : 1));
   const ejs = A.nyers.ejszakak.map(r => ({nap: iso(r[0]), jott: r[11] || '', ures: !perc(r[1])})).filter(r => r.nap).sort((x, y) => x.nap < y.nap ? -1 : 1);
   return [
-    sor('Alvás', ut(ejs), masnap(t, most < ALV ? -1 : 0), ALV, ALVIG, 0, op(ALV) + '-kor nézem, ha kell, félóránként újra'),
+    sor('Alvás', ut(ejs), masnap(t, most < ALV ? -1 : 0), ALV, ALVIG, 0, op(ALV) + '-kor nézem, ha kell, óránként újra'),
     sor('Telefon', ut(A.tel), masnap(t, most < 540 ? -2 : -1), 540, 0, 1, '9:00 után küldi a telefonod'),
     sor('Heti értékelés', he, het, 630, hn === 1 ? 810 : 0, 0, 'hétfőn 10:30-kor készül')
   ];
@@ -356,8 +351,8 @@ function erkezes() {
 /* az oldal alja: csak az látszik, ami most érvényes. Szint: 0 rendben, 1 folyamatban, 2 hiányzik */
 function jegyzetek() {
   const [t, o] = helyi(new Date()).split(' '), most = perc(o), teg = masnap(t, -1), [a, k, he] = erkezes(), baj = [], info = [], keso = [];
-  if (a.a === 2) { const n = Math.floor((most - ALV) / 30) + 1; baj.push([1, 'A mai éjszakád még nem jött meg. ' + (n > 5 ? 'Most megy az utolsó próba.' : `Újra megnézem kb. ${op(ALV + n * 30)}-kor${n === 5 ? ', ez az utolsó próba' : `, még ${6 - n} próba van`}.`)]); }
-  if (a.a === 3) baj.push(a.kell === t ? [2, `A mai éjszakád nem jött meg, holnap ${op(ALV)}-kor pótlódik. Addig nyisd meg a Garmin appot, hogy az órád szinkronizáljon.`] : [2, `Hiányzik az éjszakád (${rovid(a.kell)}), ${most < ALV ? 'ma' : 'holnap'} ${op(ALV)}-kor pótlódik.`]);
+  if (a.a === 2) { const n = Math.floor((most - ALV) / UJRA) + 1; baj.push([1, 'A mai éjszakád még nem jött meg. ' + (n > 5 ? 'Most megy az utolsó próba.' : `Újra megnézem kb. ${op(ALV + n * UJRA)}-kor${n === 5 ? ', ez az utolsó próba' : `, még ${6 - n} próba van`}.`)]); }
+  if (a.a === 3) baj.push(a.kell === t ? [2, `A mai éjszakád nem jött meg. Nyisd meg a Garmin appot, aztán indítsd el a napi alvás futást, a feladat ott van a Todoistban. Ha kimarad, holnap ${op(ALV)}-kor pótlódik.`] : [2, `Hiányzik az éjszakád (${rovid(a.kell)}), ${most < ALV ? 'ma' : 'holnap'} ${op(ALV)}-kor pótlódik.`]);
   if (k.a === 3) baj.push([k.kell === teg && most < 720 ? 1 : 2, `A képernyőidő (${rovid(k.kell)}) még nem jött meg.` + (k.kell !== teg ? '' : most < 720 ? ' A telefonod küldi, miután feloldottad.' : ' Indítsd el kézzel a Képernyőidő parancsot.')]);
   if (he.a === 2) baj.push([1, 'A heti értékelés még várja az adatokat, félóránként újra megnézem.']);
   if (he.a === 3) baj.push([2, he.kell === t ? 'A heti értékelés ma nem készült el.' : `A heti értékelés (${rovid(he.kell)}) elmaradt.`]);

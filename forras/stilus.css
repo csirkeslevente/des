@@ -374,3 +374,4 @@ html.zarva,html.zarva body{overflow:hidden}
 .usor p{margin:5px 0 0;line-height:1.45;text-wrap:pretty}
 .utart .gomb{width:100%;margin-top:18px}
 .b h2{cursor:pointer}
+.csucs{transform-box:fill-box;transform-origin:center}
