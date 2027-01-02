@@ -43,25 +43,56 @@ function iranyok() {
   }).filter(Boolean).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
 }
 
-/* heti kísérlet: egy sor a Des tábla Üzenetek lapján, több vállalás között " | ". 7 éjszaka után a Des összeveti az előtte lévő 28-cal */
+/* heti kísérlet: egy sor a Des tábla Üzenetek lapján, több vállalás között " | ". Hét éjszaka után csak a sikerült napokat veti össze az előtte lévő 28-cal.
+   Amit az óra lát, azt az adatból nézi meg. Amit nem, arra a végén rákérdez, a válasz "kísérlet napok" témával kerül a táblába: "a kísérlet mikor oszlopa | nap, nap" */
 const KIS = ['Lefekvés előtt fél óráig nincs telefon', 'Minden este ugyanakkor fekszem, fél órán belül', 'Hétvégén is 9 előtt kelek', 'Minden nap megvan a lépés'];
+const KUSZOB = 3.3; /* ennél kisebb különbséget nem mond ki: a korábbi, kísérlet nélküli hetekre lefuttatva kb. 15 hétből egyszer jelzett tévesen */
+/* jo(éjszaka, a hét elalvásainak közepe): igen, nem, vagy null, ha nem tudja. nem: amit maga a vállalás változtat meg, az nem eredmény. este: a vállalás az éjszaka előtti napé */
+const KISM = {
+  [KIS[1]]: {este: 1, nem: ['el'], jo: (x, k) => x.el == null ? null : Math.abs(x.el - k) <= 30},
+  [KIS[2]]: {mind: 1, nem: ['fel'], jo: x => x.fel == null ? null : x.fel % 1440 < 540, napja: d => [0, 6].includes(nap(d).getUTCDay())},
+  [KIS[3]]: {este: 1, nem: ['lep'], jo: x => { const q = A.napi.find(z => z.nap === elottnap(x.nap)); return q && q.lepes != null ? q.lepes >= A.lepesCel : null; }}
+};
 const felsorol = l => l.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(', ').replace(/, ([^,]*)$/, l.length > 1 && !l[l.length - 1].includes(',') ? ' és $1' : ', $1');
 const kisSav = x => `<div class="hal"><i style="width:${Math.max(x.n / 7 * 100, 2)}%"></i></div>`;
+/* egy vállalás hét napja: [az éjszaka napja, a kiírt nap, sikerült] */
+function betart(m, v) {
+  const t = KISM[v] || {este: 1, kerd: 1, nem: []}, E = [1, 2, 3, 4, 5, 6, 7].map(i => masnap(m.nap, i)).filter(d => !t.napja || t.napja(d)), S = new Map(A.ej.map(x => [x.nap, x])), k = kozep(E.map(d => (S.get(d) || {}).el).filter(x => x != null));
+  const val = t.kerd && A.msg.filter(x => x.tema === 'kísérlet napok' && x.szoveg.startsWith(m.mikor + ' | ')).pop(), L = E.map(d => [d, t.este ? elottnap(d) : d, t.kerd ? val ? val.szoveg.includes(d) : null : S.has(d) ? t.jo(S.get(d), k) : null]);
+  return {v, t, L, kerd: !!t.kerd, valasz: !!val, jo: L.filter(x => x[2]).length, ossz: L.filter(x => x[2] != null).length};
+}
+const kisNapok = (b, i, l) => `<div class="kisb"><div class="h"><span>${l.length > 1 ? h(b.v) : 'Ezeken a napokon sikerült'}</span><b>${b.kerd && !b.valasz ? '' : `${b.jo}/${b.L.length}`}</b></div><div class="hetnap">${b.L.map(x => `<div class="${x[2] ? 'jo' : x[2] == null ? 'nincs' : ''}"><i></i><span class="h">${HET[nap(x[1]).getUTCDay()]}</span></div>`).join('')}</div></div>`;
 function kiserletek() {
   const M = A.msg.filter(x => x.tema === 'kísérlet' && !x.kesz);
   return M.map(m => {
-    const n = szor(kul(m.nap, ma()), 0, 7), V = m.szoveg.split(' | '), ab = (t, a, b) => A[t[6]].filter(x => kul(m.nap, x.nap) >= a && kul(m.nap, x.nap) < b).map(t[5]).filter(v => v != null), alap = {id: 'kis:' + m.mikor, kis: 1, nev: 'Heti kísérlet', cim: felsorol(V), vall: V, fut: m, n};
+    const n = szor(kul(m.nap, ma()), 0, 7), V = m.szoveg.split(' | '), BT = V.map(v => betart(m, v)), kerd = BT.find(b => b.kerd), alap = {id: 'kis:' + m.mikor, kis: 1, nev: 'Heti kísérlet', cim: felsorol(V), vall: V, fut: m, n, BT, rajz: BT.map((b, i) => kisNapok(b, i, BT)).join('')};
     const megvan = A.ej.filter(x => kul(m.nap, x.nap) >= 1 && kul(m.nap, x.nap) <= 7).length;
-    if (kul(m.nap, ma()) < 8 && megvan < 7) return Object.assign(alap, {ertek: n ? `${n}/7 nap` : 'ma indult', mondat: felsorol(V) + '.', rajz: kisSav(alap), resz: [n ? `${n}. nap a hétből. Az eredményt a hetedik éjszaka után írom ki, a fejléc alá.` : 'Ma indult. Az eredményt a hetedik éjszaka után írom ki, a fejléc alá.']});
-    const e = IRANY.map(t => { const eltol = t[6] === 'ej' ? 1 : 0, X = ab(t, eltol, 7 + eltol), Y = ab(t, -28 + eltol, eltol); return X.length > 4 && Y.length > 13 ? {t, z: kulonb(X, Y), uj: atl(X), regi: atl(Y)} : null; }).filter(x => x && Math.abs(x.z) >= 2.5).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
-    const sz = e.slice(0, 3).map(x => `${x.z > 0 ? x.t[1] : x.t[2]}: ${x.t[3](x.regi)} helyett ${x.t[3](x.uj)}${x.t[4]}`), tobb = V.length > 1 || M.some(q => q !== m && Math.abs(kul(q.nap, m.nap)) < 7);
-    return Object.assign(alap, {ertek: e.length ? 'látszott' : 'nem látszott', mondat: e.length ? `Közben ${sz[0]}.` : 'Nem láttam különbséget. Ez is eredmény.', kep: ['', e.length ? `Közben ${sz[0]}.` : 'Nem láttam különbséget. Ez is eredmény.'], resz: sz.slice(1).map(s => s[0].toUpperCase() + s.slice(1) + '.').concat(e.length && tobb ? ['Több dolgot csináltál egyszerre, ezért nem tudom, melyik mennyit számított.'] : [], 'A hét napot az előtte lévő 28 naphoz mértem. ' + ESZR), jegy: 'kis:' + m.mikor, suly: 97, rajz: '', veg: 1});
+    if (kul(m.nap, ma()) < 8 && megvan < 7) return Object.assign(alap, {ertek: n ? `${n}/7 nap` : 'ma indult', mondat: felsorol(V) + '.', resz: ['Sárga, amelyik nap sikerült.' + (kerd ? ' A telefont az órádból nem látom, arra a végén rákérdezek.' : ''), 'A hetedik éjszaka után írom ki az eredményt, a fejléc alá.']});
+    if (kerd && !kerd.valasz) return Object.assign(alap, {kerd: 1, veg: 1, ertek: '', mondat: 'Egy kérdésem van hozzá.', rajz: '', kep: ['', 'Lejárt a heti kísérleted. Egy kérdésem van hozzá, a fejléc alatt találod.'], resz: [], jegy: 'kk:' + m.mikor, suly: 97});
+    const napi = BT.filter(b => !b.t.mind), mind = BT.filter(b => b.t.mind), mindJo = mind.every(b => b.ossz && b.jo === b.ossz), J = [1, 2, 3, 4, 5, 6, 7].map(i => masnap(m.nap, i)).filter(d => napi.every(b => b.L.some(x => x[0] === d && x[2])));
+    const db = napi.length ? J.length : 0, mi = napi.length ? (napi.length > 1 ? `Hét napból ${db || 'egyszer sem'}${db ? ' olyan volt, amikor' : ' jött össze'} ${['', '', 'mindkettő', 'mind a három', 'mind a négy'][napi.length] || 'mind'}${db ? ' sikerült' : ''}.` : db ? `Hét napból ${db} sikerült.` : 'Hét napból egyszer sem sikerült.') : mindJo ? 'Mindkét hétvégi nap sikerült.' : mind[0].jo ? 'Csak az egyik hétvégi nap sikerült.' : 'Egyik hétvégi nap sem sikerült.', keves = J.length < 4 || (!napi.length && !mindJo);
+    if (keves) return Object.assign(alap, {veg: 1, keves: 1, ertek: '', mondat: `${mi} Ennyiből nem tudok tanulságot levonni.`, kep: ['', `${mi} Ennyiből nem tudok tanulságot levonni.`], resz: [napi.length ? 'Legalább négy sikerült nap kell hozzá. Ha érdekel, indítsd újra.' : 'Ehhez mindkét hétvégi nap kell. Ha érdekel, indítsd újra.'], jegy: 'kis:' + m.mikor, suly: 97});
+    /* az éjszaka után: aznapi alvás, reggel, stressz. A telefon az előtte lévő napé */
+    const nem = BT.flatMap(b => b.t.nem), F = new Set(J), e = IRANY.filter(t => !nem.includes(t[0])).map(t => {
+      const el = t[6] === 'tel' ? 1 : 0, l = A[t[6]].map(x => [masnap(x.nap, el), t[5](x)]).filter(x => x[1] != null), X = l.filter(x => F.has(x[0])).map(x => x[1]), Y = l.filter(x => { const k = kul(x[0], m.nap); return k >= 0 && k < 28; }).map(x => x[1]), s = Y.length > 13 ? szoras(Y) : 0;
+      return X.length > 3 && s ? {t, z: (atl(X) - atl(Y)) / (s * Math.sqrt(1 / X.length + 1 / Y.length)), uj: atl(X), regi: atl(Y)} : null;
+    }).filter(x => x && Math.abs(x.z) >= KUSZOB).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+    const sz = e.slice(0, 3).map(x => `${x.z > 0 ? x.t[1] : x.t[2]}: ${x.t[3](x.regi)} helyett ${x.t[3](x.uj)}${x.t[4]}`), tobb = V.length > 1 || M.some(q => q !== m && Math.abs(kul(q.nap, m.nap)) < 7), er = e.length ? `Közben ${sz[0]}.` : 'Nem láttam nagy különbséget. Ez is eredmény.';
+    return Object.assign(alap, {ertek: '', mondat: `${mi} ${er}`, kep: ['', `${mi} ${er}`], resz: sz.slice(1).map(s => nagyk(s) + '.').concat(e.length && tobb ? ['Több dolgot csináltál egyszerre, ezért nem tudom, melyik mennyit számított.'] : [], `${napi.length ? 'Csak a sikerült napokat mértem' : 'A hét napot mértem'} az előtte lévő 28 naphoz, és csak a nagy különbségnél szólok. ` + ESZR), jegy: 'kis:' + m.mikor, suly: 97, veg: 1});
   });
+}
+/* rákérdezés: melyik napokon sikerült. A válasz a táblába kerül, utána számol */
+function kisKerdez(g, x, utana) {
+  const b = x.BT.find(q => q.kerd), m = x.fut;
+  g.innerHTML = `<p class="h">${x.vall.length > 1 ? h(b.v) + '. ' : ''}Ezt az órádból nem látom. Melyik estéken sikerült?</p><div class="kisnap">${b.L.map(q => `<button role="checkbox" aria-checked="${!!q[2]}" aria-label="${HETN[nap(q[1]).getUTCDay()]}"><span class="h">${HET[nap(q[1]).getUTCDay()]}</span><i></i></button>`).join('')}</div><p class="h kist" aria-live="polite"></p><button class="gomb fo kismehet">Mehet</button>`;
+  const L = $$('.kisnap button', g), gomb = $('.kismehet', g), ki = () => b.L.filter((_, i) => L[i].getAttribute('aria-checked') === 'true').map(q => q[0]), all = () => { const n = ki().length; $('.kist', g).textContent = n > 3 ? `Csak ezt ${aza(n)} ${n} napot vetem össze a korábbiakkal.` : 'Legalább négy nap kell hozzá, hogy mondani tudjak valamit. Ha kevesebb volt, azt is jelöld úgy.'; };
+  L.forEach(q => q.onclick = ev => { ev.stopPropagation(); q.setAttribute('aria-checked', q.getAttribute('aria-checked') !== 'true'); all(); }); all();
+  gomb.onclick = async ev => { ev.stopPropagation(); if (document.body.classList.contains('jatek')) return; gomb.disabled = true; gomb.textContent = 'Számolok'; if (await kuld({mit: 'jegyzet', tema: 'kísérlet napok', szoveg: `${m.mikor} | ${ki().join(', ') || 'egyik sem'}`})) utana(); else { gomb.disabled = false; gomb.textContent = 'Mehet'; } };
 }
 /* a választó: pipálás, utána Mehet. Ugyanez nyílik a menüből és a pörgetés végén */
 function kisValaszt(g, kesz) {
   const fut = kiserletek().filter(x => !x.veg).flatMap(x => x.vall);
-  g.innerHTML = `<p class="h kisle">Pipáld ki, amit hét napig vállalsz. Utána összevetem a hét éjszakát az előtte lévő 28-cal. Azt nem látom, hogy betartod-e.</p><div class="kisl">${KIS.map(k => { const f = fut.includes(k); return `<button class="kisg" role="checkbox" aria-checked="${f}"${f ? ' disabled' : ''}><i></i><span>${h(k)}${f ? '<span class="h">már fut</span>' : ''}</span></button>`; }).join('')}</div><p class="h kist" aria-live="polite"></p><button class="gomb fo kismehet" disabled>Mehet</button>`;
+  g.innerHTML = `<p class="h kisle">Pipáld ki, amit hét napig vállalsz. A végén megnézem, melyik nap sikerült, és csak azokat vetem össze az előtte lévő 28 nappal.</p><div class="kisl">${KIS.map(k => { const f = fut.includes(k); return `<button class="kisg" role="checkbox" aria-checked="${f}"${f ? ' disabled' : ''}><i></i><span>${h(k)}${f ? '<span class="h">már fut</span>' : KISM[k] ? '' : '<span class="h">ezt nem látom, a végén megkérdezem</span>'}</span></button>`; }).join('')}</div><p class="h kist" aria-live="polite"></p><button class="gomb fo kismehet" disabled>Mehet</button>`;
   const L = $$('.kisg', g), gomb = $('.kismehet', g), ki = () => L.filter(b => !b.disabled && b.getAttribute('aria-checked') === 'true').map(b => KIS[L.indexOf(b)]);
   const allapot = () => { const n = ki().length; gomb.disabled = !n; $('.kist', g).textContent = n && n + fut.length > 1 ? 'Ha egyszerre többet csinálsz, nem fogom tudni, melyik mennyit számított.' : ''; };
   L.forEach(b => b.onclick = ev => { ev.stopPropagation(); b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); allapot(); });
@@ -157,11 +188,15 @@ const kiszam = x => { const m = h(x.mondat), k = (String(x.ertek).match(/\d[\d:\
 const kiemGomb = x => `<button class="kiem${x.id === fontos() ? ' egy' : ''}" data-id="${h(x.id)}"><span class="${ujE(x) ? 'uj' : ''}">${kiszam(x)}</span><i></i></button>`;
 function reszlet(e, x, g) {
   felugro(e, `<div class="h">${h(x.nev)}</div><p class="fmond" style="margin-top:6px">${h(x.cim ? x.cim + '.' : x.mondat)}</p>${x.cim && x.veg ? `<p>${h(x.mondat)}</p>` : ''}${x.rajz}${x.html || ''}${(x.resz || []).map((r, i, a) => `<p class="${i || a.length === 1 ? 'h' : ''}">${h(r)}</p>`).join('')}` +
-    (x.fut ? `<button class="link kisv">${x.veg ? 'Lezárom, jöhet új' : 'Abbahagyom'}</button>` : ''));
+    (x.kerd ? '<div class="kisq"></div>' : '') + (x.keves ? '<button class="gomb fo kisu">Újra hét nap</button>' : '') + (x.fut ? `<div class="kisa"><button class="link kisv">${x.kerd ? 'Nem érdekel, lezárom' : x.veg ? 'Lezárom, jöhet új' : 'Abbahagyom'}</button>${x.veg && !x.kerd && x.BT.some(b => b.kerd) ? '<button class="link kisj">Átírom a napokat</button>' : ''}</div>` : ''));
   const p = nyitva.p, jatszik = document.body.classList.contains('jatek'), lent = g.offsetTop + g.offsetHeight + 8;
   p.style.top = (e.classList.contains('felso') ? lent : e.classList.contains('fej') ? e.offsetHeight + 12 : szor(g.offsetTop - p.offsetHeight + g.offsetHeight + 20, 8, Math.max(8, e.offsetHeight - p.offsetHeight - 8))) + 'px';
   const magas = p.offsetHeight > innerHeight - 112; if (magas) p.style.scrollMargin = '14px'; if (!jatszik) p.scrollIntoView({block: magas ? 'start' : 'nearest', behavior: lassu() ? 'auto' : 'smooth'});
   $$('.pipal', p).forEach(b => b.onclick = async () => { const m = x.lej[+b.dataset.l].m; if (jatszik) return; b.disabled = true; if (!await kuld({mit: 'kesz', mikor: m.mikor, tema: 'lejárat', szoveg: m.szoveg})) b.disabled = false; });
+  const utana = () => { szolj('Megvan, kiszámoltam.'); const y = felfedez().find(q => q.id === x.id), k = $$('.felso .kiem', oldal).find(q => q.dataset.id === x.id); if (y && k) reszlet($('.felso', oldal), y, k); };
+  if (x.kerd) kisKerdez($('.kisq', p), x, utana);
+  const j = $('.kisj', p); if (j) j.onclick = () => { const q = document.createElement('div'); [...p.children].slice(1).forEach(z => { if (!z.matches('.h:nth-child(2),.fmond')) z.remove(); }); p.append(q); kisKerdez(q, x, utana); };
+  const u = $('.kisu', p); if (u) u.onclick = async () => { if (jatszik) return; u.disabled = true; if (await kuld({mit: 'kesz', mikor: x.fut.mikor, tema: 'kísérlet', szoveg: x.fut.szoveg}) && await kuld({mit: 'jegyzet', tema: 'kísérlet', szoveg: x.fut.szoveg})) { csuk(); szolj('Újraindítottam. Hét éjszaka múlva kiírom az eredményt.'); } else u.disabled = false; };
   const v = $('.kisv', p); if (v) v.onclick = async () => { if (jatszik) return; v.disabled = true; if (await kuld({mit: 'kesz', mikor: x.fut.mikor, tema: 'kísérlet', szoveg: x.fut.szoveg})) szolj(x.veg ? 'Lezártam.' : 'Leállítottam.'); else v.disabled = false; };
   jel('feltunt', x.id);
 }

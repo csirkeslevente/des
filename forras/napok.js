@@ -58,24 +58,62 @@ B['Lépések'] = function (e) {
   });
 };
 
-/* mi mozog együtt a reggeli töltéssel: a napok alsó és felső harmada. [név, érték, kevesebb a jobb, jó harmad, rossz harmad, magyarázat] */
+/* energia mérce: mi mennyit számít a reggeli töltésben. A napok alsó és felső harmada közti távolság, úgy, hogy az alvás hosszát és az előző nap nyugalmát kiszűri.
+   [kulcs, név, érték, kevesebb a jobb, jó, rossz, jó harmad, rossz harmad, "ha" mondat, mi mellett számolja] */
 const TOLT = [
-  ['Nyugodt előző nap', x => x.st, 1, 'nyugodt nap után', 'feszült nap után', '', 'legnyugodtabb nap', 'legfeszültebb'], ['Hosszú alvás', x => x.alvas, 0, 'hosszú éjszaka után', 'rövid éjszaka után', '', 'leghosszabb éjszaka', 'legrövidebb'],
-  ['Kevés ébrenlét', x => x.Ébrenlét, 1, 'kevés ébrenlét után', 'sok ébrenlét után', '', 'legnyugodtabb éjszaka', 'legtöbbször megszakított'], ['Szokott idejű elalvás', x => x.elt, 1, 'szokott idejű elalvás után', 'szokatlan idejű elalvás után', '', 'legszokottabb idejű elalvás', 'legszokatlanabb'],
-  ['Kevés séta előző nap', x => x.km, 1, 'kevés séta után', 'sok séta után', 'A hosszú gyaloglás utáni reggel kicsit lejjebb indul. Emiatt ne hagyd ki a sétát.', 'legkevesebb sétás nap', 'legtöbb sétás']
+  ['st', 'Nyugodt előző nap', x => x.st, 1, 'nyugodt nap után', 'feszült nap után', 'legnyugodtabb nap utáni reggel', 'legfeszültebb nap utánié', 'nyugodt volt az előző napod', ['alvas']],
+  ['alvas', 'Hosszú alvás', x => x.alvas, 0, 'hosszú éjszaka után', 'rövid éjszaka után', 'leghosszabb éjszaka utáni reggel', 'legrövidebb utánié', 'hosszan alszol', ['st']],
+  ['rem', 'Sok REM alvás', x => x.REM, 0, 'sok REM alvás után', 'kevés REM alvás után', 'legtöbb REM alvás utáni reggel', 'legkevesebb utánié', 'sok a REM alvásod', ['st', 'alvas']],
+  ['mely', 'Sok mély alvás', x => x.Mély, 0, 'sok mély alvás után', 'kevés mély alvás után', 'legtöbb mély alvás utáni reggel', 'legkevesebb utánié', 'sok a mély alvásod', ['st', 'alvas']],
+  ['kezd', 'Későbbi munkakezdés', x => x.kezd, 0, 'későbbi munkakezdésnél', 'korai munkakezdésnél', 'legkésőbb kezdődő munkanap reggelének', 'legkorábban kezdődőé', 'később kezdesz dolgozni', ['st']],
+  ['ebren', 'Kevés ébrenlét', x => x.Ébrenlét, 1, 'kevés ébrenlét után', 'sok ébrenlét után', 'legnyugodtabb éjszaka utáni reggel', 'legtöbbször megszakított utánié', 'keveset vagy ébren éjjel', ['st', 'alvas']],
+  ['elt', 'az elalvás ideje', x => x.elt, 1, '', '', '', '', '', ['st', 'alvas']], ['km', 'a séta', x => x.km, 1, '', '', '', '', '', ['st', 'alvas']]
 ];
-function toltok() {
-  if (A.toltok) return A.toltok;
-  const N = new Map(A.nn.map(x => [x.nap, x])), S = new Map(A.napi.map(x => [x.nap, x.stressz])), med = kozep(A.ej.map(x => x.el).filter(x => x != null));
-  const l = A.ej.map(x => { const t = elottnap(x.nap), n = N.get(x.nap), y = N.get(t); return Object.assign({}, x, {r: n && n.reg != null ? n.reg : y && y.holnap != null ? y.holnap : null, st: S.get(t), km: y ? y.m : null, elt: x.el == null ? null : Math.abs(x.el - med)}); }).filter(x => x.r != null);
-  return A.toltok = l.length < 60 ? [] : TOLT.map(t => {
-    const P = l.map(x => [t[1](x), x.r]).filter(p => p[0] != null).sort((a, b) => a[0] - b[0]), n = Math.floor(P.length / 3); if (n < 15) return null;
-    const a = atl(P.slice(0, n).map(p => p[1])), b = atl(P.slice(-n).map(p => p[1]));
-    return {t, jo: t[2] ? a : b, ro: t[2] ? b : a, kul: Math.round(t[2] ? a : b) - Math.round(t[2] ? b : a), db: P.length, n};
-  }).filter(x => x && x.kul >= 3).sort((a, b) => b.kul - a.kul).slice(0, 4);
+/* legkisebb négyzetek módszere: az első oszlop együtthatója, és hányszorosa a saját bizonytalanságának */
+function regr(y, X) {
+  const n = y.length, P = [y.map(() => 1)].concat(X), k = P.length, sz = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), M = P.map((a, i) => P.map(b => sz(a, b)).concat(P.map((_, j) => +(i === j))));
+  for (let c = 0; c < k; c++) {
+    let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]]; const d = M[c][c]; if (Math.abs(d) < 1e-9) return null; M[c] = M[c].map(v => v / d);
+    for (let r = 0; r < k; r++) if (r !== c) { const f = M[r][c]; M[r] = M[r].map((v, j) => v - f * M[c][j]); }
+  }
+  const I = M.map(r => r.slice(k)), xy = P.map(a => sz(a, y)), b = I.map(r => sz(r, xy)), e = y.map((v, i) => v - P.reduce((s, a, j) => s + a[i] * b[j], 0));
+  return {b: b[1], z: b[1] / Math.sqrt(sz(e, e) / (n - k) * I[1][1])};
 }
+function mercek() {
+  if (A.mercek) return A.mercek;
+  const N = new Map(A.nn.map(x => [x.nap, x])), S = new Map(A.napi.map(x => [x.nap, x.stressz])), W = new Map(((A.nyers.lapok || {}).Munka || []).map(r => [iso(r[0]), perc(r[3])])), med = kozep(A.ej.map(x => x.el).filter(x => x != null));
+  const l = A.ej.map(x => { const t = elottnap(x.nap), n = N.get(x.nap), y = N.get(t); return Object.assign({}, x, {r: n && n.reg != null ? n.reg : y && y.holnap != null ? y.holnap : null, st: S.get(t), km: y ? y.m : null, kezd: W.get(x.nap), elt: x.el == null ? null : Math.abs(x.el - med)}); }).filter(x => x.r != null && x.st != null), szab = v => { const m = atl(v), s = szoras(v) || 1; return v.map(q => (q - m) / s); };
+  return A.mercek = l.length < 60 ? [] : TOLT.map(t => {
+    const Q = l.filter(x => t[2](x) != null), n = Math.floor(Q.length / 3); if (n < 15) return null;
+    const v = szab(Q.map(x => t[3] ? -t[2](x) : t[2](x))), g = regr(Q.map(x => x.r), [v].concat(t[9].map(k => szab(Q.map(TOLT.find(q => q[0] === k)[2]))))); if (!g) return null;
+    const R = v.map((q, i) => [q, Q[i].r]).sort((a, b) => b[0] - a[0]), jo = R.slice(0, n), ro = R.slice(-n), kul = Math.round(g.b * (atl(jo.map(q => q[0])) - atl(ro.map(q => q[0])))), biztos = !!t[4] && kul >= 5 && g.z >= 3;
+    return {t, id: t[0], nev: t[1], jo: atl(jo.map(q => q[1])), ro: atl(ro.map(q => q[1])), kul, biztos, fok: !biztos ? 0 : kul >= 20 ? 3 : kul >= 12 ? 2 : 1, db: Q.length, n};
+  }).filter(Boolean).sort((a, b) => b.kul - a.kul);
+}
+const toltok = () => mercek().filter(x => x.biztos), merc = id => toltok().find(x => x.id === id);
 /* ugyanaz a magyarázat mindenhol: hány reggel, mit mivel vetett össze */
-const toltMi = x => `${x.db} reggelt néztem meg. A ${x.n} ${x.t[6]} utáni reggelek átlaga ${Math.round(x.jo)}, a ${x.n} ${x.t[7]} utániaké ${Math.round(x.ro)}.`;
+const toltMi = x => `${x.db} reggelt néztem meg. ${nagyk(aza(x.n))} ${x.n} ${x.t[6]} átlaga ${Math.round(x.jo)}, ${aza(x.n)} ${x.n} ${x.t[7]} ${Math.round(x.ro)}.`;
+const toltTiszta = x => `Ha ${{st: 'az alvásod ugyanolyan hosszú', alvas: 'az előző napod ugyanolyan nyugodt', kezd: 'az előző napod ugyanolyan nyugodt'}[x.id] || 'az alvásod ugyanolyan hosszú, és az előző napod ugyanolyan nyugodt'}, ez magában ${x.kul} pontot számít.`;
+/* a jel: három kis oszlop. Egy: keveset, kettő: közepesen, három: sokat számít. Ami nem biztos, azon nincs jel */
+const mer = n => n ? `<span class="mer" role="img" aria-label="${['', 'keveset', 'közepesen', 'sokat'][n]} számít a reggeli energiádban">${[1, 2, 3].map(i => `<s${i <= n ? ' class="v"' : ''}></s>`).join('')}</span>` : '';
+const merSor = id => { const x = merc(id); return x ? `<p class="mersor">${mer(x.fok)}<span>Úgy tűnik, ${x.kul} ponttal több energiával ébredsz, ha ${x.t[8]}.</span></p>` : ''; };
+function merLista(e, g) {
+  const F = toltok(), nem = mercek().filter(x => !x.biztos && !x.t[4]).map(x => x.nev); if (!F.length) return;
+  felugro(e, `<div class="h">Ennyit számít a reggeli energiádban</div><p class="fmond" style="margin-top:6px">Legtöbbet a ${F[0].nev[0].toLowerCase() + F[0].nev.slice(1)} számít.</p><div class="merl">${F.map(x => `<div class="sor app"><span>${x.nev}</span>${mer(x.fok)}<em style="--w:${x.kul / F[0].kul * 100}%"></em><span class="n">+${x.kul}</span></div>`).join('')}</div><p class="h">Ennyi ponttal ébredsz többel a 100-ból, ha ez jól alakul, és a többi ugyanaz. ${Math.max(...F.map(x => x.db))} reggeledből számoltam.</p>${nem.length ? `<p class="h">Nem láttam biztos hatást: ${nem.join(', ')}. A telefonhoz még gyűjtöm a napokat.</p>` : ''}<p class="h">A Garmin az alvást és a stresszt bele is számolja az energiába, ezért ezek eleve erősebbnek látszanak.</p>`);
+  kozel(e, g); jel('merce');
+}
+const merJel = () => toltok().length ? `<button class="merj">${mer(3)}ennyit számít az energiádban</button>` : '';
+/* a jelek a helyükre, amikor a rész már kész */
+function mercez(e, nev) {
+  const tesz = (x, id) => { const m = merc(id); if (x && m) x.insertAdjacentHTML('beforeend', mer(m.fok)); };
+  if (nev === 'Alvás') { tesz($('h2', e), 'alvas'); $$('.fazisok button', e).forEach((b, i) => tesz($('.h', b), ['mely', '', 'rem', 'ebren'][i])); const m = $('h2 .mer', e); if (m) m.onclick = ev => { ev.stopPropagation(); merLista(e, m); }; }
+  if (nev === 'Heti összesítő') requestAnimationFrame(() => $$('g[data-i]', e).forEach(g => { /* a szám mellé, mert a felirat mellett kilógna */
+    const m = merc({'Elég alvás': 'alvas', 'Nyugodt nap': 'st'}[$('text', g).textContent]), t = $('.szam', g); if (!m || !t || !t.isConnected || $('.merv', g)) return; const q = t.getBBox(), x = q.x + q.width + 8, y = +t.getAttribute('y');
+    t.insertAdjacentHTML('afterend', `<g class="merv">${[5, 8, 11].map((v, i) => `<rect x="${(x + i * 5).toFixed(1)}" y="${y - v}" width="3" height="${v}" rx="1" fill="${i < m.fok ? 'var(--b)' : '#4a4a4a'}"/>`).join('')}</g>`);
+  }));
+  bokes(e, '.merj', g => merLista(e, g));
+}
 B['Energia'] = function (e) {
   const L = A.nn.filter(x => x.reg != null && x.este != null).slice(-30); if (L.length < 7) { e.innerHTML = fejlec('Energia') + ures('Egy hét adat kell hozzá.'); return; }
   const u = L[L.length - 1], reg = u.holnap != null ? u.holnap : u.reg, rn = u.holnap != null ? elottnap(u.nap, -1) : u.nap, F = toltok(), n = L.length + (u.holnap != null ? 1 : 0), w = 322 / n, X = i => 28 + (i + .5) * w, Y = q => 124 - q * 1.12, mi = rn === ma() ? 'ma reggel' : rovid(rn) + ' reggel', leg = F.length ? F[0].kul : 1;
@@ -83,12 +121,12 @@ B['Energia'] = function (e) {
     `<div class="ket"><div><div class="nagy">${reg}</div><div class="h">ébredéskor, 100-ból</div></div><div style="text-align:right"><div class="nagy sarga">${u.este}</div><div class="h">${u.holnap != null ? 'előző nap mélypontja' : 'aznapi mélypont'}</div></div></div>
     <div class="tolt"><svg viewBox="0 0 350 132" role="img" aria-label="Reggeli töltés és a nap mélypontja, ${L.length} nap">${[0, 50, 100].map(q => `<path d="M28 ${Y(q)}H350" stroke="#ffffff14"/><text x="20" y="${Y(q) + 4}" text-anchor="end" fill="#9c9c9c" font-size="12">${q}</text>`).join('')}<g stroke-width="${Math.min(7, w * .62).toFixed(1)}" stroke-linecap="round">${L.map((x, i) => `<path class="e" pathLength="1" data-ms="700" data-k="${Math.round(i / L.length * 700)}" d="M${X(i).toFixed(1)} ${(Y(x.este) - 3).toFixed(1)}V${(Y(x.reg) + 3).toFixed(1)}" stroke="${i >= L.length - 7 ? 'var(--b)' : '#4a4a4a'}"/>`).join('')}</g>${u.holnap != null ? `<circle class="hi" cx="${X(n - 1).toFixed(1)}" cy="${Y(reg)}" r="4" fill="#fff"/>` : ''}</svg></div>
     <div class="h csikd"><span>${rovid(L[0].nap)}</span><span class="jelk">teteje: ébredéskor, alja: a mélypont</span><span>${rovid(rn)}</span></div>
-    ${F.length ? `<p class="h fejl">Ennyivel többel ébredsz</p><div class="toltl">${F.map((x, i) => `<button class="sor app" data-i="${i}"><span>${x.t[0]}</span><em style="--w:${x.kul / leg * 100}%"></em><span class="n">+${x.kul}</span></button>`).join('')}</div>` : ''}`;
+    ${F.length ? `<p class="h fejl">Ennyivel többel ébredsz, ha a többi ugyanaz</p><div class="toltl">${F.map((x, i) => `<button class="sor app" data-i="${i}"><span>${x.nev}</span><em style="--w:${x.kul / leg * 100}%"></em><span class="n">+${x.kul}</span></button>`).join('')}</div>` : ''}`;
   const sz = $$('.ket .nagy', e), al = $$('.ket .h', e), cimke = $('header .h', e), S = [sz[0].textContent, sz[1].textContent, al[1].textContent], T = $('.tolt', e);
   const vissza = () => { sz[0].textContent = S[0]; sz[1].textContent = S[1]; al[1].textContent = S[2]; cimke.textContent = mi; $$('.e', T).forEach(z => z.setAttribute('opacity', 1)); };
   huzos(T, cx => { const r = T.getBoundingClientRect(); return szor(Math.floor(((cx - r.left) / r.width * 350 - 28) / w), 0, L.length - 1); }, j => { const x = L[j]; kijelol(T, vissza); sz[0].textContent = x.reg; sz[1].textContent = x.este; al[1].textContent = 'aznapi mélypont'; cimke.textContent = HET[nap(x.nap).getUTCDay()] + ', ' + rovid(x.nap); $$('.e', T).forEach((z, i) => z.setAttribute('opacity', i === j ? 1 : .35)); }, j => jel('energia', 'n' + j));
   bokes(e, '.toltl button', (g, i) => {
-    const x = F[i], t = x.t; felugro(e, `<div class="h">${t[0]}</div>${rCsik([{n: t[3], sz: String(Math.round(x.jo)), v: x.jo, jo: 1}, {n: t[4], sz: String(Math.round(x.ro)), v: x.ro}])}<p>${toltMi(x)}${t[5] ? ' ' + t[5] : ''}</p><p class="h">${ESZR}</p>`); kozel(e, g); jel('energia', 'f' + i);
+    const x = F[i], t = x.t; felugro(e, `<div class="h">${x.nev}</div>${rCsik([{n: t[4], sz: String(Math.round(x.jo)), v: x.jo, jo: 1}, {n: t[5], sz: String(Math.round(x.ro)), v: x.ro}])}<p>${toltTiszta(x)}</p><p class="h">${toltMi(x)}</p><p class="h">${ESZR}</p>`); kozel(e, g); jel('energia', 'f' + i);
   });
 };
 
@@ -122,7 +160,7 @@ function napFelfedez(add, biztos) {
   });
   biztos(() => { /* mi tölt fel a legjobban */
     const f = toltok()[0]; if (!f) return; const t = f.t;
-    add({id: 'tolt', nev: 'Ami feltölt', hely: 'Energia', ertek: '', kep: [String(Math.round(f.jo)), `a reggeli töltésed ${t[3]}, ${t[4]} ${Math.round(f.ro)}. Ezt az adataidból vettem észre.`], mondat: `Úgy tűnik, ${t[3]} jobban feltöltődsz: ${Math.round(f.jo)}, ${t[4]} ${Math.round(f.ro)}.`, rajz: rCsik([{n: t[3], sz: String(Math.round(f.jo)), v: f.jo, jo: 1}, {n: t[4], sz: String(Math.round(f.ro)), v: f.ro}]), resz: [toltMi(f) + (t[5] ? ' ' + t[5] : ''), ESZR], jegy: 'to:' + t[0], suly: 94});
+    add({id: 'tolt', nev: 'Ami feltölt', hely: 'Energia', ertek: '', kep: [String(Math.round(f.jo)), `a reggeli töltésed ${t[4]}, ${t[5]} ${Math.round(f.ro)}. Ezt az adataidból vettem észre.`], mondat: `Úgy tűnik, ${t[4]} jobban feltöltődsz: ${Math.round(f.jo)}, ${t[5]} ${Math.round(f.ro)}.`, rajz: rCsik([{n: t[4], sz: String(Math.round(f.jo)), v: f.jo, jo: 1}, {n: t[5], sz: String(Math.round(f.ro)), v: f.ro}]), resz: [toltMi(f) + ' ' + toltTiszta(f), ESZR], jegy: 'to:' + t[0], suly: 94});
   });
   biztos(() => { /* hányszor merült le */
     const l = N.filter(x => x.este != null).slice(-30); if (l.length < 20) return; const d = l.filter(x => x.este <= 10).length; if (d < 5) return;
