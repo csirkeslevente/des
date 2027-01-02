@@ -18,7 +18,7 @@ function gondKep(p) {
 }
 /* legfeljebb hat kép: lejárat, éjszaka, ami új, a hét gyenge pontja, a végén egy teendő */
 function kepek() {
-  const t = ma(), F = felfedez(), K = [], ej = A.ej[A.ej.length - 1], P = szempontok(), kep = x => ({c: x.claude ? 'Claude vette észre' : x.nev, n: x.kep[0], m: x.kep[1], g: x.id === 'lejar' ? (x.lej.length > 1 ? x.html.replace(/<button class="pipal".*?<\/button>/g, '') : '') : x.rajz + (x.id === 'ev' ? '' : ''), jegy: x.jegy, x});
+  const t = ma(), F = felfedez(), K = [], ej = A.ej[A.ej.length - 1], P = szempontok(), kep = x => ({c: x.claude ? 'Ezt vettem észre' : x.nev, n: x.kep[0], m: x.kep[1], g: x.id === 'lejar' ? (x.lej.length > 1 ? x.html.replace(/<button class="pipal".*?<\/button>/g, '') : '') : x.rajz + (x.id === 'ev' ? '' : ''), jegy: x.jegy, x});
   const lej = F.find(x => x.id === 'lejar'); if (lej && (ujE(lej) || kul(t, lej.lej[0].nap) < 15)) K.push(kep(lej));
   if (ej) {
     const v = F.find(x => x.id === 'vissza'), hi = A.alvasCel - ej.alvas, C = 2 * Math.PI * 68, o = FAZ.reduce((s, z) => s + ej[z[0]], 0) || 1; let el = 0;

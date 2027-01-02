@@ -149,7 +149,7 @@ const aranya = p => p[3].filter(d => d[2]).length / p[3].length, osszes = X => M
 
 const B = {
   'Heti összesítő'(e) {
-    const P = szempontok(); if (!P) { e.innerHTML = fejlec('Heti összesítő') + ures('Még gyűlik hozzá az adat.'); return; }
+    const P = szempontok(); if (!P) { e.innerHTML = fejlec('Heti összesítő') + ures('Még gyűjtöm hozzá az adatot.'); return; }
     const E = szempontok(1), sc = P.map(p => p[3].filter(d => d[2]).length), n = P.length, pt = (i, r) => { const a = (i * 360 / n - 90) * Math.PI / 180; return [175 + Math.cos(a) * r, 146 + Math.sin(a) * r]; };
     const sug = X => X.map(p => 22 + aranya(p) * 90), ut = S => 'M' + S.map((r, i) => pt(i, r).map(v => v.toFixed(1)).join(' ')).join('L') + 'Z', most = sug(P), regi = E && E.length === n ? E : null;
     let s = `<circle cx="175" cy="146" r="112" fill="none" stroke="#ffffff33"/>${regi ? `<path class="mult" d="${ut(sug(regi))}" fill="none" stroke="#6a6a6a" stroke-width="1.2" stroke-linejoin="round"/>` : ''}<path class="alak" d="${ut(most)}" fill="none" stroke="var(--konnyu)" stroke-width="1.4" stroke-linejoin="round"/>${most.map((r, i) => { const q = pt(i, r); return `<circle class="csucs" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.8" fill="#fff"/>`; }).join('')}`;
@@ -235,7 +235,7 @@ const B = {
       const k = m.szoveg.match(/^([^:.]{2,18}):\s*(.*)$/s), torzs = k ? k[2] : m.szoveg, i = torzs.search(/\. (?=[A-ZÁÉÍÓÖŐÚÜŰ])/);
       const a = i > 0 ? torzs.slice(0, i + 1) : torzs, b = i > 0 ? torzs.slice(i + 2) : '';
       return `<div class="tan">${k ? `<div class="h">${h(k[1])}</div>` : ''}<p class="f">${h(a[0].toUpperCase() + a.slice(1))}</p>${b ? `<p class="h">${h(b)}</p>` : ''}</div>`;
-    }).join('') || ures('Hétfőnként kerül ide új.'));
+    }).join('') || ures('Hétfőnként írok ide újat.'));
   },
 
   Alvástérkép(e) {
@@ -338,7 +338,7 @@ function erkezes() {
   const [t, o] = helyi(new Date()).split(' '), most = perc(o), ut = l => l.length ? l[l.length - 1] : null;
   const sor = (nev, x, kell, esedek, hatar, eltol, hogyan) => {
     if (!x) return {nev, nap: '', kell, a: 3, bal: hogyan, jobb: 'még nem jött'};
-    if (x.nap < kell) return {nev, nap: x.nap, kell, a: hatar && most < hatar ? 2 : 3, bal: hogyan, jobb: hatar && most < hatar ? 'még próbálja' : 'hiányzik ' + rovid(kell)};
+    if (x.nap < kell) return {nev, nap: x.nap, kell, a: hatar && most < hatar ? 2 : 3, bal: hogyan, jobb: hatar && most < hatar ? 'még próbálom' : 'hiányzik ' + rovid(kell)};
     if (x.ures) return {nev, nap: x.nap, a: 0, bal: 'aznap nem mért az órád', jobb: 'nincs mérés'};
     const j = idopont(x.jott || ''); if (!j) return {nev, nap: x.nap, a: 0, bal: hogyan, jobb: 'megvan'};
     const kes = kul(masnap(x.nap, eltol), j.nap) * 1440 + j.perc - esedek;
@@ -349,7 +349,7 @@ function erkezes() {
   return [
     sor('Alvás', ut(ejs), masnap(t, most < ALV ? -1 : 0), ALV, ALVIG, 0, op(ALV) + '-kor nézem, ha kell, óránként újra'),
     sor('Telefon', ut(A.tel), masnap(t, most < 540 ? -2 : -1), 540, 0, 1, '9:00 után küldi a telefonod'),
-    sor('Heti értékelés', he, het, 630, hn === 1 ? 810 : 0, 0, 'hétfőn 10:30-kor készül')
+    sor('Heti értékelés', he, het, 630, hn === 1 ? 810 : 0, 0, 'hétfőn 10:30-kor készítem')
   ];
 }
 
@@ -359,8 +359,8 @@ function jegyzetek() {
   if (a.a === 2) { const n = Math.floor((most - ALV) / UJRA) + 1; baj.push([1, 'A mai éjszakád még nem jött meg. ' + (n > 5 ? 'Most megy az utolsó próba.' : `Újra megnézem kb. ${op(ALV + n * UJRA)}-kor${n === 5 ? ', ez az utolsó próba' : `, még ${6 - n} próba van`}.`)]); }
   if (a.a === 3) baj.push(a.kell === t ? [2, `A mai éjszakád nem jött meg. Nyisd meg a Garmin appot, aztán indítsd el a napi alvás futást, a feladat ott van a Todoistban. Ha kimarad, holnap ${op(ALV)}-kor pótlódik.`] : [2, `Hiányzik az éjszakád (${rovid(a.kell)}), ${most < ALV ? 'ma' : 'holnap'} ${op(ALV)}-kor pótlódik.`]);
   if (k.a === 3) baj.push([k.kell === teg && most < 720 ? 1 : 2, `A képernyőidő (${rovid(k.kell)}) még nem jött meg.` + (k.kell !== teg ? '' : most < 720 ? ' A telefonod küldi, miután feloldottad.' : ' Indítsd el kézzel a Képernyőidő parancsot.')]);
-  if (he.a === 2) baj.push([1, 'A heti értékelés még várja az adatokat, félóránként újra megnézem.']);
-  if (he.a === 3) baj.push([2, he.kell === t ? 'A heti értékelés ma nem készült el.' : `A heti értékelés (${rovid(he.kell)}) elmaradt.`]);
+  if (he.a === 2) baj.push([1, 'A heti értékeléshez még várom az adatokat, félóránként újra megnézem.']);
+  if (he.a === 3) baj.push([2, he.kell === t ? 'A heti értékelést ma nem tudtam elkészíteni.' : `A heti értékelés (${rovid(he.kell)}) elmaradt.`]);
   if (a.a < 2 && a.nap < t && most < ALV) info.push(`A mai éjszakád ${op(ALV)} után jön.`);
   if (k.a < 3 && k.nap < teg && most < 540) info.push('A tegnapi képernyőidő 9:00 után jön.');
   if (k.a === 1 && k.ma) keso.push('a telefoné ' + k.kes); if (a.a === 1 && a.ma) keso.push('az alvásé ' + a.kes);
@@ -370,7 +370,7 @@ function jegyzetek() {
 
 /* ---------- oldal ---------- */
 B['Heti forma'] = B['Heti összesítő']; /* régi név a mentett adatokban */
-function blokkEl(b, o) { const e = document.createElement('section'); e.className = 'b'; e.dataset.nev = b.nev; try { B[b.nev] ? B[b.nev](e, o) : altalanos(e, b); } catch (x) { e.innerHTML = fejlec(b.nev) + ures('Ezt most nem sikerült kirajzolni.'); console.error(x); } kiemel(e, b.nev); const c = $('h2', e); if (c && UTM[b.nev]) c.onclick = ev => { ev.stopPropagation(); utmutato(b.nev); }; return e; }
+function blokkEl(b, o) { const e = document.createElement('section'); e.className = 'b'; e.dataset.nev = b.nev; try { B[b.nev] ? B[b.nev](e, o) : altalanos(e, b); } catch (x) { e.innerHTML = fejlec(b.nev) + ures('Ezt most nem tudtam kirajzolni.'); console.error(x); } kiemel(e, b.nev); const c = $('h2', e); if (c && UTM[b.nev]) c.onclick = ev => { ev.stopPropagation(); utmutato(b.nev); }; return e; }
 function kirajzol(o) {
   const t = ma(), d = nap(t);
   oldal.innerHTML = `<div class="fej"><h1>DES</h1><span class="h">${HOSSZU[d.getUTCMonth()]} ${d.getUTCDate()}., ${['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][d.getUTCDay()]}</span>${menuGomb()}</div><button class="b lenyeg" aria-label="Napi pörgetés indítása"><span>${h(mondat())}</span><i></i></button><div class="felso"></div><main></main>`;
@@ -423,7 +423,7 @@ function kapott(a, eroltet) {
 }
 async function kuld(p) {
   try { const v = await hivas(['des', kulcs, JSON.stringify(p)].join('\n')); if (!v.adat) throw new Error(v.hiba || ''); kapott(v.adat, !document.body.classList.contains('jatek')); return true; }
-  catch (x) { szolj(x.message && x.message.startsWith('Ilyen') ? x.message + '.' : 'Nem sikerült menteni. Próbáld újra.'); return false; }
+  catch (x) { szolj(x.message && x.message.startsWith('Ilyen') ? x.message + '.' : 'Nem tudtam menteni. Próbáld újra.'); return false; }
 }
 function kerd(uzenet) {
   oldal.innerHTML = `<div class="fej"><h1>DES</h1></div><p class="lenyeg"></p><form><input class="mezo" type="password" autocomplete="off" placeholder="Kulcs" aria-label="Kulcs"><button class="gomb fo" style="margin-top:12px">Belépés</button></form>`;
@@ -442,7 +442,7 @@ async function tolt() {
   } catch (x) {
     console.error(x);
     if (A) szolj('Nincs kapcsolat, a legutóbbi adatot látod.');
-    else { kerd('Nem sikerült betölteni. Próbáld újra.'); $('input', oldal).value = kulcs; }
+    else { kerd('Nem tudtam betölteni. Próbáld újra.'); $('input', oldal).value = kulcs; }
   }
 }
 const indul = () => { if (!tar.be('desJatek') && !$('.lap')) cimlap(); else { osszNyit(); ujra(); } };
@@ -451,7 +451,7 @@ async function bank(kod, allapot) {
   varj('Bank összekötése, ez eltarthat egy percig');
   let s;
   try { const v = await hivas(['bank', kod, allapot].join('\n')); s = v.ok ? 'A bank összekötve.' : 'Nem sikerült: ' + v.hiba; }
-  catch (x) { s = 'Nem jött válasz. Nézd meg a Des táblát.'; }
+  catch (x) { s = 'Nem kaptam választ. Nézd meg a táblámat.'; }
   varj(s); $('p', oldal).className = 'lenyeg';
   if (kulcs) { const g = document.createElement('button'); g.className = 'gomb fo'; g.textContent = 'Tovább a Desre'; g.onclick = () => { varj('Betöltés'); A = null; tolt(); }; oldal.append(g); }
 }
@@ -459,7 +459,7 @@ async function bank(kod, allapot) {
 /* ---------- célok: mi mennyi, és miért ennyi ---------- */
 function celok() {
   const l = document.createElement('div'); l.className = 'lap'; l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', 'Célok');
-  l.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">Célok</b><button class="link">Bezár</button></div><div class="h" style="margin-top:4px">Miért ennyi? A Des tábla Beállítások lapján átírhatod.</div><div class="cl">' +
+  l.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">Célok</b><button class="link">Bezár</button></div><div class="h" style="margin-top:4px">Miért ennyi? A táblám Beállítások lapján átírhatod.</div><div class="cl">' +
     (A.beall.map(b => `<details><summary><span>${h(b.nev)}</span><b class="szam">${h(b.ertek)}</b></summary>${indok(b)}${b.mikor ? `<p class="h">Döntés: ${h(rovid(iso(b.mikor)))}</p>` : ''}</details>`).join('') || ures('Még nincs beállítás.')) + '</div>';
   $('.link', l).onclick = () => l.remove(); document.body.append(l);
 }

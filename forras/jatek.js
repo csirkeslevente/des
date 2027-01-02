@@ -1,6 +1,6 @@
 /* ---------- bemutató, tizenkét lépés ---------- */
 const ALL = [
-  {ossz: 1, c: 'Napi pörgetés', s: 'Naponta egyszer magától lepörög, képenként egy dolog.', h: 'Jobbra bökve a következő, balra az előző, nyomva tartva megáll. A fejlécre bökve újranézheted.', f: 'Bökj kétszer a képre', j: 'sor', db: 2},
+  {ossz: 1, c: 'Napi pörgetés', s: 'Naponta egyszer végigpörgetem neked, képenként egy dolog.', h: 'Jobbra bökve a következő, balra az előző, nyomva tartva megáll. A fejlécre bökve újranézheted.', f: 'Bökj kétszer a képre', j: 'sor', db: 2},
   {kiem: 1, c: 'Kiemelt mondat', s: 'Ami a pörgetésben volt, a helyén is ott van.', h: 'Ha pont van előtte, akkor új. Zöldből mindig csak egy van: az aznapi legfontosabb.', f: 'Bökj a csíkos mondatra', j: 'feltunt'},
   {n: 'Heti összesítő', c: 'Heti összesítő', s: 'Öt dolog, amin te tudsz alakítani.', h: 'Minél messzebbre ér, annál több nap sikerült. A szürke vonal a múlt heted, a kipihentség az eredmény.', f: 'Bökj két pontra', j: 'forma', db: 2},
   {n: 'Alvás', c: 'Alvás', s: 'Az utolsó 7 éjszakád átlaga.', h: 'Alul az utolsó 30 éjszakád. Húzd végig rajtuk az ujjad, és a gyűrű mutatja.', f: 'Bökj két fázisra', j: 'fazis', db: 2},
@@ -10,8 +10,8 @@ const ALL = [
   {n: 'Alvástérkép', c: 'Alvástérkép', s: 'Egy vonal egy éjszaka, a színe mutatja, milyen volt.', h: 'A pontozott rész fölötte: ennyivel előbb kellett volna lefeküdni.', f: 'Húzd végig rajta az ujjad', j: 'terkep'},
   {raktar: 1, c: 'Raktár', s: 'Öt további rész vár kikapcsolva.', h: 'Csak akkor kerülnek az oldalra, ha bekapcsolod őket.', f: 'Nézz meg hármat', j: 'raktar', db: 3},
   {rend: 1, c: 'Rendezés', s: 'Az oldal a tiéd: húzd, kapcsold, bővítsd.', h: 'Mellette a Célok gomb: mi mennyi, és miért ennyi.', f: 'Nyisd meg, és próbálj ki egy kapcsolót vagy húzást', j: 'rend'},
-  {ert: 1, c: 'Értesítés', s: 'Hétfőn 11 órakor szól a telefonod.', h: 'A Parancsok app hozza, amint az időzítést beállítottad. A Claude app nem zavar.', f: 'Bökj az értesítésre', j: 'ert'},
-  {ut: 1, c: 'A gépház', s: 'Az adat magától jön. A te dolgod: ránézni.', h: 'Minden szám magyarázata az Útmutatóban van, jobb felül, a menüben.', f: 'Bökj meg három pontot', j: 'ut', db: 3}
+  {ert: 1, c: 'Értesítés', s: 'Hétfőn 11 órakor szólok a telefonodon.', h: 'A Parancsok app hozza az üzenetemet. A Claude app nem zavar.', f: 'Bökj az értesítésre', j: 'ert'},
+  {ut: 1, c: 'A gépház', s: 'Az adatot én hozom. A te dolgod: ránézni.', h: 'Minden szám magyarázata az Útmutatóban van, jobb felül, a menüben.', f: 'Bökj meg három pontot', j: 'ut', db: 3}
 ];
 const PT = [[6, 40], [36, 14], [74, 26], [108, 8], [146, 20], [182, 10], [214, 34], [196, 50], [160, 44], [124, 54], [84, 46], [42, 54]];
 const vonal = (p, zar) => p.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join('') + (zar ? 'Z' : '');
@@ -22,7 +22,7 @@ function cimlap() {
   const all = tar.be('desJatek'), i = all && all !== 'kesz' ? +all : 0, nagy = PT.map(p => [28 + p[0] * 1.54, 90 + p[1] * 5.6]);
   let szint = ''; for (let k = 0; k < 9; k++) { const r = 60 + k * 44; szint += `<path d="M${200 - r} 260C${200 - r} ${260 - r * .8} ${170 + k * 9} ${240 - r} ${205 + r * .8} ${250 - r * .55}S${230 + r} ${300 + r * .5} ${210 + r * .3} ${270 + r}S${200 - r} ${280 + r * .7} ${200 - r} 260Z"/>`; }
   l.innerHTML = `<svg class="hatter" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="#313131">${szint}</g><path class="rajzol" pathLength="1" d="${vonal(nagy, 1)}" fill="none" stroke="var(--b)" stroke-width="1.5"/>${nagy.map((p, k) => `<g class="pont" style="animation-delay:${.3 + k * .27}s"><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#171717" stroke="var(--b)" stroke-width="1.5"/><circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="var(--b)"/></g>`).join('')}</svg>
-    <h1>DES</h1><div style="position:relative;font-size:17px">Nézd végig tizenkét lépésben.</div><div class="h" style="position:relative;margin-top:4px">Nagyjából négy perc. Bármikor kiszállhatsz.</div>
+    <h1>DES</h1><div style="position:relative;font-size:17px">Tizenkét lépésben megmutatom, mit tudok.</div><div class="h" style="position:relative;margin-top:4px">Nagyjából négy perc. Bármikor kiszállhatsz.</div>
     <div class="gombok">${i ? `<button class="gomb fo">Folytatás, ${i + 1}. lépés</button><button class="gomb">Új játék</button>` : '<button class="gomb fo">Új játék</button>'}<button class="link" style="text-align:center">${all === 'kesz' ? 'Vissza' : 'Kihagyom'}</button>${A ? '<button class="link reszl" style="text-align:center">Részletes útmutató</button>' : ''}</div>`;
   const g = $$('.gomb', l), megy = k => { l.remove(); jatek(k); };
   if (i) { g[0].onclick = () => megy(i); g[1].onclick = () => megy(0); } else g[0].onclick = () => megy(0);
@@ -97,7 +97,7 @@ function ertSzin(d) {
 }
 function utSzin(d) {
   const p = [['Óra', 58, 34, 'A Garmin méri az alvást, a stresszt és a lépést. Naponta kerül át.'], ['iPhone', 172, 34, 'Naponta elküldi, melyik app mennyi ideig ment.'],
-    ['Claude', 58, 138, 'Délelőtt áthozza az éjszakádat, hétfőn tanácsot ír.'], ['Des tábla', 172, 138, 'Itt találkozik minden adat, a saját Google fiókodban.'], ['Des oldal', 172, 242, 'Ez a felület. A kulcsod nélkül üres.'], ['Értesítés', 286, 242, 'Hétfőn 11 órakor a heti lényeg.']];
+    ['Én', 58, 138, 'Claude vagyok. Délelőtt áthozom az éjszakádat, hétfőn tanácsot írok.'], ['A táblám', 172, 138, 'Itt gyűjtök minden adatot, a saját Google fiókodban.'], ['Ez az oldal', 172, 242, 'Itt mutatom meg mindet. A kulcsod nélkül üres.'], ['Értesítés', 286, 242, 'Hétfőn 11 órakor megírom a heti lényeget.']];
   const v = ['M58 52V120', 'M172 52V120', 'M104 138H126', 'M172 156V224', 'M200 156Q286 170 286 224'];
   d.innerHTML = `<svg class="ut" viewBox="0 0 344 270">${v.map((x, i) => `<path id="v${i}" d="${x}" fill="none" stroke="#555555"/><circle r="3" fill="var(--b)"><animateMotion dur="${2.2 + i * .25}s" repeatCount="indefinite" path="${x}"/></circle>`).join('')}${p.map((x, i) => `<g role="button" tabindex="0" aria-label="${x[0]}"><rect class="cs" x="${x[1] - 47}" y="${x[2] - 20}" width="94" height="40" rx="3"/><text x="${x[1]}" y="${x[2] + 5}">${x[0]}</text></g>`).join('')}</svg><p class="mond" style="min-height:46px;margin:14px 0 0;text-align:center"></p>`;
   $$('g[role=button]', d).forEach((g, i) => { const f = () => { g.classList.add('volt'); $('.mond', d).textContent = p[i][3]; jel('ut', i); }; g.onclick = f; g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }; });
@@ -133,7 +133,7 @@ else if (par.get('error')) {
   varj('A bank nem hagyta jóvá: ' + (par.get('error_description') || par.get('error')).slice(0, 200)); $('p', oldal).className = 'lenyeg';
   if (kulcs) { const g = document.createElement('button'); g.className = 'gomb fo'; g.textContent = 'Tovább a Desre'; g.onclick = () => { varj('Betöltés'); tolt(); }; oldal.append(g); }
 }
-else if (!kulcs) kerd('Add meg a Des kulcsot.');
+else if (!kulcs) kerd('Add meg a kulcsot.');
 else {
   try { const r = JSON.parse(tar.be('desAdat')); A = rendez(r); elozo = JSON.stringify(Object.assign({}, r, {keszult: 0})); kirajzol(); indul(); } catch (e) { A = null; varj('Betöltés'); }
   tolt();

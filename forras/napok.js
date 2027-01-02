@@ -122,7 +122,7 @@ function napFelfedez(add, biztos) {
   });
   biztos(() => { /* mi tölt fel a legjobban */
     const f = toltok()[0]; if (!f) return; const t = f.t;
-    add({id: 'tolt', nev: 'Ami feltölt', hely: 'Energia', ertek: '', kep: [String(Math.round(f.jo)), `a reggeli töltésed ${t[3]}, ${t[4]} ${Math.round(f.ro)}. Csak észrevétel.`], mondat: `Úgy tűnik, ${t[3]} jobban feltöltődsz: ${Math.round(f.jo)}, ${t[4]} ${Math.round(f.ro)}.`, rajz: rCsik([{n: t[3], sz: String(Math.round(f.jo)), v: f.jo, jo: 1}, {n: t[4], sz: String(Math.round(f.ro)), v: f.ro}]), resz: [toltMi(f) + (t[5] ? ' ' + t[5] : ''), ESZR], jegy: 'to:' + t[0], suly: 94});
+    add({id: 'tolt', nev: 'Ami feltölt', hely: 'Energia', ertek: '', kep: [String(Math.round(f.jo)), `a reggeli töltésed ${t[3]}, ${t[4]} ${Math.round(f.ro)}. Ezt az adataidból vettem észre.`], mondat: `Úgy tűnik, ${t[3]} jobban feltöltődsz: ${Math.round(f.jo)}, ${t[4]} ${Math.round(f.ro)}.`, rajz: rCsik([{n: t[3], sz: String(Math.round(f.jo)), v: f.jo, jo: 1}, {n: t[4], sz: String(Math.round(f.ro)), v: f.ro}]), resz: [toltMi(f) + (t[5] ? ' ' + t[5] : ''), ESZR], jegy: 'to:' + t[0], suly: 94});
   });
   biztos(() => { /* hányszor merült le */
     const l = N.filter(x => x.este != null).slice(-30); if (l.length < 20) return; const d = l.filter(x => x.este <= 10).length; if (d < 5) return;
@@ -131,6 +131,6 @@ function napFelfedez(add, biztos) {
   biztos(() => { /* lassú, több hónapos változás: HRV le, nyugalmi pulzus föl */
     const a = A.ej.map(x => x.HRV).filter(Boolean), p = N.map(x => x.pulz).filter(Boolean); if (a.length < 112 || p.length < 112) return;
     const h1 = atl(a.slice(-28)), h0 = atl(a.slice(-112, -28)), p1 = atl(p.slice(-28)), p0 = atl(p.slice(-112, -28)); if (Math.round(h0) - Math.round(h1) < 2 || Math.round(p1) - Math.round(p0) < 1) return;
-    add({id: 'lassu', nev: 'Lassú változás', hely: 'Hosszú táv', ertek: '', kep: [String(Math.round(h1)), `a HRV-d az utolsó 28 napban, előtte ${Math.round(h0)}. A nyugalmi pulzusod ${Math.round(p0)} helyett ${Math.round(p1)}.`], mondat: `Úgy tűnik, hónapok óta lassan csökken a HRV-d, ${Math.round(h0)} helyett ${Math.round(h1)}, és nő a nyugalmi pulzusod, ${Math.round(p0)} helyett ${Math.round(p1)}.`, rajz: rVonal(simit(a, 28).slice(27), 28) + alatt('28 napos átlag', 'HRV, most'), resz: ['Az utolsó 4 hetet hasonlítottam az előtte lévő 12-höz. Az okát ebből nem lehet tudni.', 'Ez csak egy észrevétel a te adataidból. Ha így marad, vagy panaszod is van mellette, beszéld meg orvossal.'], jegy: 'la:' + ma().slice(0, 7), suly: 93});
+    add({id: 'lassu', nev: 'Lassú változás', hely: 'Hosszú táv', ertek: '', kep: [String(Math.round(h1)), `a HRV-d az utolsó 28 napban, előtte ${Math.round(h0)}. A nyugalmi pulzusod ${Math.round(p0)} helyett ${Math.round(p1)}.`], mondat: `Úgy tűnik, hónapok óta lassan csökken a HRV-d, ${Math.round(h0)} helyett ${Math.round(h1)}, és nő a nyugalmi pulzusod, ${Math.round(p0)} helyett ${Math.round(p1)}.`, rajz: rVonal(simit(a, 28).slice(27), 28) + alatt('28 napos átlag', 'HRV, most'), resz: ['Az utolsó 4 hetet hasonlítottam az előtte lévő 12-höz. Az okát ebből nem lehet tudni.', 'Ezt a te adataidból vettem észre. Ha így marad, vagy panaszod is van mellette, beszéld meg orvossal.'], jegy: 'la:' + ma().slice(0, 7), suly: 93});
   });
 }
