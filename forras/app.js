@@ -369,6 +369,12 @@ function jegyzetek() {
   return {szint: Math.max(0, ...baj.map(x => x[0])), sorok: (baj.length ? baj.map(x => x[1]) : [keso.length ? `${jo} megjött, ${keso.join(', ')} késéssel.` : `${jo} rendben megjött.`]).concat(info)};
 }
 
+/* ---------- sorrend az idő szerint ----------
+   Ami ritkán frissül, azon a napon van legelöl, amikor új, egész nap. Máskor a naponta frissülő részek vannak elöl, utánuk a heti, a havi, a végén a hosszú távú. Ezen belül Levi sorrendje marad */
+const RITKA = {'Heti összesítő': () => nap(ma()).getUTCDay() === 1};
+const HOSSZAN = ['Alvástérkép', 'Hosszú táv', 'Korábbi bejegyzések'];
+const idorend = l => { const r = b => RITKA[b.nev] ? RITKA[b.nev]() ? 0 : 2 : HOSSZAN.includes(b.nev) ? 3 : 1; return l.map((b, i) => [r(b), i, b]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]); };
+
 /* ---------- oldal ---------- */
 B['Heti forma'] = B['Heti összesítő']; /* régi név a mentett adatokban */
 function blokkEl(b, o) { const e = document.createElement('section'); e.className = 'b'; e.dataset.nev = b.nev; try { B[b.nev] ? B[b.nev](e, o) : altalanos(e, b); } catch (x) { e.innerHTML = fejlec(b.nev) + ures('Ezt most nem tudtam kirajzolni.'); console.error(x); } kiemel(e, b.nev); try { mercez(e, b.nev); } catch (x) { console.error(x); } const c = $('h2', e); if (c && UTM[b.nev]) c.onclick = ev => { ev.stopPropagation(); utmutato(b.nev); }; return e; }
@@ -379,7 +385,7 @@ function kirajzol(o) {
   nyitva = null;
   felso($('.felso', oldal));
   const m = $('main', oldal);
-  A.blokkok.filter(b => b.be || o && o.mind && o.mind.includes(b.nev)).forEach(b => m.append(blokkEl(b, o)));
+  idorend(A.blokkok.filter(b => b.be || o && o.mind && o.mind.includes(b.nev))).forEach(b => m.append(blokkEl(b, o)));
   const er = erkezes();
   const f = document.createElement('footer'); f.className = 'lab';
   const jz = jegyzetek();
@@ -410,7 +416,14 @@ const NAPON = ['vasárnap', 'hétfőn', 'kedden', 'szerdán', 'csütörtökön',
 /* a fejléc mondata: mindig a friss számokból */
 const BAJ = {'Elég alvás': 'Kevés volt az alvás.', 'Nyugodt nap': 'Sok volt a feszült nap.', 'Időben alvás': 'Ugrált az elalvásod ideje.', 'Mozgás': 'Kevés volt a mozgás.', 'Közösségi keret': 'A közösségi keret csúszik.'};
 const siker = p => p[3].filter(d => d[2]).length, gyenge = P => P.filter(p => siker(p) < jokell(p) * p[3].length / 7).sort((a, b) => siker(a) / jokell(a) - siker(b) / jokell(b));
+/* hétfőn a hétről szól, a többi napon a mai éjszakáról. Amíg az nem jött meg, a hét marad */
+function napiMondat() {
+  const e = A.ej[A.ej.length - 1], t = ma(); if (!e || e.nap !== t || RITKA['Heti összesítő']()) return '';
+  const n = A.nn.find(x => x.nap === t), y = A.nn.find(x => x.nap === elottnap(t)), r = n && n.reg != null ? n.reg : y && y.holnap, el = e.min == null ? `${op(e.alvas)} volt az alvásod` : ['Gyenge', 'Közepes', 'Jó', 'Nagyon jó'][e.min] + ' éjszakád volt';
+  return r == null ? el + '.' : `${el}, ${e.min != null && e.min < 2 && r >= 75 ? 'mégis ' : e.min > 1 && r < 50 ? 'de csak ' : ''}${r} pont energiával ébredtél.`;
+}
 function mondat() {
+  const ny = napiMondat(); if (ny) return ny;
   const P = szempontok(), E = szempontok(1); if (!P) return 'Összefoglaló';
   const d = E ? osszes(P) - osszes(E) : 0, gy = gyenge(P);
   return (E ? (d > 7 ? 'Jobb heted van, mint a múlt. ' : d < -7 ? 'Gyengébb heted van, mint a múlt. ' : 'Olyan heted van, mint a múlt. ') : '') + (gy.length ? BAJ[gy[0][0]] : 'Minden rendben.');
@@ -468,7 +481,7 @@ function celok() {
 /* ---------- rendezés ---------- */
 function rendezo(kesz) {
   const l = document.createElement('div'); l.className = 'lap'; l.setAttribute('role', 'dialog'); l.setAttribute('aria-label', 'Rendezés');
-  l.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">Rendezés</b><button class="link">Mégse</button></div><div class="h" style="margin-top:4px">Húzd a bal szélénél. A kapcsoló elrejti, az adat megmarad.</div><div class="lista" style="margin-top:12px"></div><form style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:18px"><input class="mezo" maxlength="30" placeholder="Új jegyzet blokk neve" aria-label="Új jegyzet blokk neve"><button class="gomb" style="width:auto;padding:12px 18px">Fel</button></form><button class="gomb fo" style="margin-top:22px">Mentés</button>';
+  l.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">Rendezés</b><button class="link">Mégse</button></div><div class="h" style="margin-top:4px">Húzd a bal szélénél. A kapcsoló elrejti, az adat megmarad. A Heti összesítőt hétfőn magamtól előre teszem, máskor a napi részek után jön.</div><div class="lista" style="margin-top:12px"></div><form style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:18px"><input class="mezo" maxlength="30" placeholder="Új jegyzet blokk neve" aria-label="Új jegyzet blokk neve"><button class="gomb" style="width:auto;padding:12px 18px">Fel</button></form><button class="gomb fo" style="margin-top:22px">Mentés</button>';
   const li = $('.lista', l);
   const fel = () => {
     li.innerHTML = '';
