@@ -43,17 +43,32 @@ function iranyok() {
   }).filter(Boolean).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
 }
 
-/* heti kísérlet: a Des tábla Üzenetek lapjára kerül, 7 éjszaka után a Des összeveti az előtte lévő 28-cal */
+/* heti kísérlet: egy sor a Des tábla Üzenetek lapján, több vállalás között " | ". 7 éjszaka után a Des összeveti az előtte lévő 28-cal */
 const KIS = ['Lefekvés előtt fél óráig nincs telefon', 'Minden este ugyanakkor fekszem, fél órán belül', 'Hétvégén is 9 előtt kelek', 'Minden nap megvan a lépés'];
-function kiserlet() {
-  const m = A.msg.filter(x => x.tema === 'kísérlet' && !x.kesz).pop();
-  if (!m) return {id: 'kis', nev: 'Heti kísérlet', ertek: 'indíts egyet', mondat: 'Egy dolog, hét nap. A végén kiderül, látszott-e bármi.', mind: 1, valaszt: 1, rajz: ''};
-  const n = kul(m.nap, ma()), ab = (t, a, b) => A[t[6]].filter(x => kul(m.nap, x.nap) >= a && kul(m.nap, x.nap) < b).map(t[5]).filter(v => v != null), alap = {id: 'kis', nev: 'Heti kísérlet', cim: m.szoveg, fut: m};
-  const megvan = A.ej.filter(x => kul(m.nap, x.nap) >= 1 && kul(m.nap, x.nap) <= 7).length;
-  if (n < 8 && megvan < 7) return Object.assign(alap, {ertek: `${szor(n, 0, 7)}/7 nap`, mondat: m.szoveg + '.', rajz: `<div class="hal"><i style="width:${szor(n, 0, 7) / 7 * 100}%"></i></div>`, resz: [`${szor(n, 0, 7)}. nap a hétből. Az eredmény a hetedik éjszaka után jelenik meg itt.`]});
-  const e = IRANY.map(t => { const eltol = t[6] === 'ej' ? 1 : 0, X = ab(t, eltol, 7 + eltol), Y = ab(t, -28 + eltol, eltol); return X.length > 4 && Y.length > 13 ? {t, z: kulonb(X, Y), uj: atl(X), regi: atl(Y)} : null; }).filter(x => x && Math.abs(x.z) >= 2.5).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
-  const sz = e.slice(0, 3).map(x => `${x.z > 0 ? x.t[1] : x.t[2]}: ${x.t[3](x.regi)} helyett ${x.t[3](x.uj)}${x.t[4]}`);
-  return Object.assign(alap, {ertek: e.length ? 'látszott' : 'nem látszott', mondat: e.length ? `Közben ${sz[0]}.` : 'Nem látszott különbség. Ez is eredmény.', kep: ['', e.length ? `Közben ${sz[0]}.` : 'Nem látszott különbség. Ez is eredmény.'], resz: sz.slice(1).map(s => s[0].toUpperCase() + s.slice(1) + '.').concat('A hét napot az előtte lévő 28 naphoz mértem. ' + ESZR), jegy: 'kis:' + m.nap, suly: 97, rajz: '', veg: 1});
+const felsorol = l => l.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(', ').replace(/, ([^,]*)$/, l.length > 1 && !l[l.length - 1].includes(',') ? ' és $1' : ', $1');
+const kisSav = x => `<div class="hal"><i style="width:${Math.max(x.n / 7 * 100, 2)}%"></i></div>`;
+function kiserletek() {
+  const M = A.msg.filter(x => x.tema === 'kísérlet' && !x.kesz);
+  return M.map(m => {
+    const n = szor(kul(m.nap, ma()), 0, 7), V = m.szoveg.split(' | '), ab = (t, a, b) => A[t[6]].filter(x => kul(m.nap, x.nap) >= a && kul(m.nap, x.nap) < b).map(t[5]).filter(v => v != null), alap = {id: 'kis:' + m.mikor, kis: 1, nev: 'Heti kísérlet', cim: felsorol(V), vall: V, fut: m, n};
+    const megvan = A.ej.filter(x => kul(m.nap, x.nap) >= 1 && kul(m.nap, x.nap) <= 7).length;
+    if (kul(m.nap, ma()) < 8 && megvan < 7) return Object.assign(alap, {ertek: n ? `${n}/7 nap` : 'ma indult', mondat: felsorol(V) + '.', rajz: kisSav(alap), resz: [n ? `${n}. nap a hétből. Az eredmény a hetedik éjszaka után jelenik meg, a fejléc alatt.` : 'Ma indult. Az eredmény a hetedik éjszaka után jelenik meg, a fejléc alatt.']});
+    const e = IRANY.map(t => { const eltol = t[6] === 'ej' ? 1 : 0, X = ab(t, eltol, 7 + eltol), Y = ab(t, -28 + eltol, eltol); return X.length > 4 && Y.length > 13 ? {t, z: kulonb(X, Y), uj: atl(X), regi: atl(Y)} : null; }).filter(x => x && Math.abs(x.z) >= 2.5).sort((a, b) => Math.abs(b.z) - Math.abs(a.z));
+    const sz = e.slice(0, 3).map(x => `${x.z > 0 ? x.t[1] : x.t[2]}: ${x.t[3](x.regi)} helyett ${x.t[3](x.uj)}${x.t[4]}`), tobb = V.length > 1 || M.some(q => q !== m && Math.abs(kul(q.nap, m.nap)) < 7);
+    return Object.assign(alap, {ertek: e.length ? 'látszott' : 'nem látszott', mondat: e.length ? `Közben ${sz[0]}.` : 'Nem látszott különbség. Ez is eredmény.', kep: ['', e.length ? `Közben ${sz[0]}.` : 'Nem látszott különbség. Ez is eredmény.'], resz: sz.slice(1).map(s => s[0].toUpperCase() + s.slice(1) + '.').concat(e.length && tobb ? ['Több dolgot csináltál egyszerre, ezért nem látszik, melyik mennyit számított.'] : [], 'A hét napot az előtte lévő 28 naphoz mértem. ' + ESZR), jegy: 'kis:' + m.mikor, suly: 97, rajz: '', veg: 1});
+  });
+}
+/* a választó: pipálás, utána Mehet. Ugyanez nyílik a menüből és a pörgetés végén */
+function kisValaszt(g, kesz) {
+  const fut = kiserletek().filter(x => !x.veg).flatMap(x => x.vall);
+  g.innerHTML = `<p class="h kisle">Pipáld ki, amit hét napig vállalsz. Utána a Des összeveti a hét éjszakát az előtte lévő 28-cal. Azt nem látja, hogy betartod-e.</p><div class="kisl">${KIS.map(k => { const f = fut.includes(k); return `<button class="kisg" role="checkbox" aria-checked="${f}"${f ? ' disabled' : ''}><i></i><span>${h(k)}${f ? '<span class="h">már fut</span>' : ''}</span></button>`; }).join('')}</div><p class="h kist" aria-live="polite"></p><button class="gomb fo kismehet" disabled>Mehet</button>`;
+  const L = $$('.kisg', g), gomb = $('.kismehet', g), ki = () => L.filter(b => !b.disabled && b.getAttribute('aria-checked') === 'true').map(b => KIS[L.indexOf(b)]);
+  const allapot = () => { const n = ki().length; gomb.disabled = !n; $('.kist', g).textContent = n && n + fut.length > 1 ? 'Egyszerre többnél nem fog látszani, melyik mennyit számított.' : ''; };
+  L.forEach(b => b.onclick = ev => { ev.stopPropagation(); b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); allapot(); });
+  gomb.onclick = async ev => {
+    ev.stopPropagation(); const V = ki(); if (!V.length || document.body.classList.contains('jatek')) return; gomb.disabled = true; gomb.textContent = 'Indítás'; L.forEach(b => { b.style.pointerEvents = 'none'; });
+    if (await kuld({mit: 'jegyzet', tema: 'kísérlet', szoveg: V.join(' | ')})) { szolj('Elindult. Hét éjszaka múlva itt az eredmény.'); if (kesz) kesz(); } else { gomb.textContent = 'Mehet'; L.forEach(b => { b.style.pointerEvents = ''; }); allapot(); }
+  };
 }
 
 function felfedez() {
@@ -123,7 +138,7 @@ function felfedez() {
     const r = m.szoveg.match(/\{([^}]*)\}/), sz = m.szoveg.replace(/\s*\{[^}]*\}\s*/, ' ').trim(), c = sz.match(/^([^:.]{2,30}):\s*(.*)$/s), torzs = c ? c[2] : sz, i = torzs.search(/\. (?=[A-ZÁÉÍÓÖŐÚÜŰ0-9])/), l = r ? r[1].split('|').map(q => q.trim().match(/^(.*?)\s+(\S+)$/)).filter(Boolean).map((q, j) => ({n: q[1], sz: q[2], v: ert(q[2].replace(',', '.')) || 0, jo: !j})) : [], fo = i > 0 ? torzs.slice(0, i + 1) : torzs, lat = /^úgy (tűnik|látszik)/i.test(fo) ? fo : 'Úgy tűnik, ' + (/^.[A-ZÁÉÍÓÖŐÚÜŰ]/.test(fo) ? fo : fo[0].toLowerCase() + fo.slice(1));
     add({id: 'eszr:' + m.mikor + m.szoveg.slice(0, 20), nev: c ? c[1] : 'Észrevétel', claude: 1, hely: /mély|REM|álom/i.test(sz) ? 'Alvás' : /energi|töltés|fáradt/i.test(sz) ? 'Energia' : /gyalog|séta|lépés|táv/i.test(sz) ? 'Lépések' : /telefon|app|képerny/i.test(sz) ? 'Képernyőidő' : /stressz|nyug|feszült|lépés|mozg|regener/i.test(sz) ? 'Heti összesítő' : /kel(és|sz)|ébred|elalv|hétvég|fekv/i.test(sz) ? 'Alvástérkép' : 'Alvás', kep: ['', lat], ertek: '', mondat: lat, rajz: l.length > 1 ? rCsik(l) : '', resz: (i > 0 ? [torzs.slice(i + 2)] : []).concat(`Claude vette észre, ${rovid(m.nap)} ${ESZR}`), jegy: 'eszr:' + m.mikor + m.szoveg.slice(0, 20), suly: 85});
   }));
-  biztos(() => add(kiserlet()));
+  biztos(() => kiserletek().forEach(x => add(x)));
   return A.felf = F;
 }
 
@@ -135,7 +150,7 @@ function kiemelt(nev) {
 /* a nap egyetlen zöld dolga: ami hamarosan lejár, különben a legfontosabb új, ha nincs új, a legfontosabb kiemelt mondat */
 function fontos() {
   const F = felfedez(), lej = F.find(x => x.id === 'lejar'); if (lej && kul(ma(), lej.lej[0].nap) < 15) return lej.id;
-  const l = (A.blokkok || []).filter(b => b.be).map(b => kiemelt(b.nev)).concat(F.filter(x => x.id === 'kis' && x.veg && ujE(x))).filter(Boolean).sort((a, b) => ujE(b) - ujE(a) || (b.suly || 0) - (a.suly || 0));
+  const l = (A.blokkok || []).filter(b => b.be).map(b => kiemelt(b.nev)).concat(F.filter(x => x.kis && x.veg && ujE(x))).filter(Boolean).sort((a, b) => ujE(b) - ujE(a) || (b.suly || 0) - (a.suly || 0));
   return l.length ? l[0].id : '';
 }
 const kiszam = x => { const m = h(x.mondat), k = (String(x.ertek).match(/\d[\d:\/,\u00a0]*/) || [''])[0].replace(/\u00a0+$/, ''), i = k ? m.lastIndexOf(k) : -1; return i < 0 ? m : m.slice(0, i) + `<b>${k}</b>` + m.slice(i + k.length); };
@@ -144,10 +159,10 @@ function reszlet(e, x, g) {
   felugro(e, `<div class="h">${h(x.nev)}</div><p class="fmond" style="margin-top:6px">${h(x.cim ? x.cim + '.' : x.mondat)}</p>${x.cim && x.veg ? `<p>${h(x.mondat)}</p>` : ''}${x.rajz}${x.html || ''}${(x.resz || []).map((r, i, a) => `<p class="${i || a.length === 1 ? 'h' : ''}">${h(r)}</p>`).join('')}` +
     (x.fut ? `<button class="link kisv">${x.veg ? 'Lezárom, jöhet új' : 'Abbahagyom'}</button>` : ''));
   const p = nyitva.p, jatszik = document.body.classList.contains('jatek'), lent = g.offsetTop + g.offsetHeight + 8;
-  p.style.top = (e.classList.contains('felso') ? lent : szor(g.offsetTop - p.offsetHeight + g.offsetHeight + 20, 8, Math.max(8, e.offsetHeight - p.offsetHeight - 8))) + 'px';
+  p.style.top = (e.classList.contains('felso') ? lent : e.classList.contains('fej') ? e.offsetHeight + 12 : szor(g.offsetTop - p.offsetHeight + g.offsetHeight + 20, 8, Math.max(8, e.offsetHeight - p.offsetHeight - 8))) + 'px';
   const magas = p.offsetHeight > innerHeight - 112; if (magas) p.style.scrollMargin = '14px'; if (!jatszik) p.scrollIntoView({block: magas ? 'start' : 'nearest', behavior: lassu() ? 'auto' : 'smooth'});
   $$('.pipal', p).forEach(b => b.onclick = async () => { const m = x.lej[+b.dataset.l].m; if (jatszik) return; b.disabled = true; if (!await kuld({mit: 'kesz', mikor: m.mikor, tema: 'lejárat', szoveg: m.szoveg})) b.disabled = false; });
-  const v = $('.kisv', p); if (v) v.onclick = async () => { if (jatszik) return; v.disabled = true; if (!await kuld({mit: 'kesz', mikor: x.fut.mikor, tema: 'kísérlet', szoveg: x.fut.szoveg})) v.disabled = false; };
+  const v = $('.kisv', p); if (v) v.onclick = async () => { if (jatszik) return; v.disabled = true; if (await kuld({mit: 'kesz', mikor: x.fut.mikor, tema: 'kísérlet', szoveg: x.fut.szoveg})) szolj(x.veg ? 'Lezárva.' : 'Abbahagytad.'); else v.disabled = false; };
   jel('feltunt', x.id);
 }
 function kiemel(e, nev) {
@@ -155,9 +170,9 @@ function kiemel(e, nev) {
   const ide = $('.appok', e); if (ide) ide.insertAdjacentHTML('beforebegin', kiemGomb(x)); else e.insertAdjacentHTML('beforeend', kiemGomb(x));
   bokes(e, '.kiem', g => reszlet(e, x, g));
 }
-/* a fejléc alatt csak az, ami intézkedést kér vagy éppen fut */
+/* a fejléc alatt csak az, ami teendőt kér: lejárat, kész eredmény. A futó kísérlet a menüben van */
 function felso(e) {
-  const l = felfedez().filter(x => x.id === 'lejar' || x.id === 'kis' && x.fut); if (!l.length) { e.remove(); return; }
-  e.innerHTML = l.map(x => kiemGomb(x.id === 'kis' && !x.veg ? Object.assign({}, x, {mondat: `Heti kísérlet, ${x.ertek}: ${x.mondat}`}) : x)).join(''); bokes(e, '.kiem', (g, i) => reszlet(e, l[i], g));
+  const l = felfedez().filter(x => x.id === 'lejar' || x.kis && x.veg); if (!l.length) { e.remove(); return; }
+  e.innerHTML = l.map(x => kiemGomb(x.kis ? Object.assign({}, x, {ertek: '', mondat: 'Kész a heti kísérleted. ' + x.mondat}) : x)).join(''); bokes(e, '.kiem', (g, i) => reszlet(e, l[i], g));
 }
 const gyulo = () => { const x = felfedez().find(q => q.gyul != null); return x ? `<div class="fgy"><span>${h(x.nev)}</span><span class="h">${x.gyul}/${x.kell} nap, kész kb. ${h(x.mikor)}</span><div class="hal"><i style="width:${x.gyul / x.kell * 100}%"></i></div></div>` : ''; };

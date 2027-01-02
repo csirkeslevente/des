@@ -29,7 +29,7 @@ const UTM = {
       ['Korai kelés, hétvégi csúszás', () => '', 'Mennyit alszol 6 előtti kelésnél, és mennyivel kelsz később hétvégén.', 'A csúszás az utolsó 8 hétből jön.'],
       ['Telefon és alvás', () => A.tel.length >= 60 ? 'kész' : A.tel.length + '/60 nap', 'Rontja-e az éjszakádat a sok telefon.', '60 közös nap kell hozzá, addig gyűlik.'],
       ['Claude vette észre', () => '', 'Olyan összefüggés, amit az oldal magától nem számol.', 'Hétfőnként legfeljebb egy új. Ha nincs érdemi, nem ír semmit.'],
-      ['Heti kísérlet', () => '', 'Egy dolog hét napig. Az utolsó képen indítod, a végén kiderül, látszott-e bármi.', 'A hét éjszakát az előtte lévő 28-hoz méri.']
+      ['Heti kísérlet', () => '', 'Kipipálod, amit hét napig vállalsz, a végén kiderül, látszott-e bármi. Jobb felül, a menüben indítod, és ott látod, hol tart.', 'A hét éjszakát az előtte lévő 28-hoz méri. Azt nem látja, hogy betartod-e.']
     ]}),
   'Heti összesítő': () => { const P = szempontok() || [], K = kipihent(); return {
     be: 'Öt dolog, amin te tudsz alakítani. Minél nagyobb a forma, annál jobb a heted.',
@@ -87,7 +87,7 @@ const UTM = {
     be: 'Minden határ a te döntésed, az indokával együtt. A Des tábla Beállítások lapján írhatod át, utána az oldal magától ahhoz igazodik.',
     sor: A.beall.filter(b => b.ertek).map(b => [b.nev, () => b.ertek, b.sajat || b.kut, b.sajat ? b.kut : ''])}),
   'Kezelés': () => ({
-    be: 'Amit az oldalon csinálhatsz. A Rendezés, a Célok, a Bemutató és ez az útmutató az oldal legalján, a Beállítások és súgó alatt nyílik.',
+    be: 'Amit az oldalon csinálhatsz. A kísérletek, a Rendezés, a Célok, a Bemutató és ez az útmutató jobb felül, a menüben nyílik.',
     sor: [['Bökés', () => '', 'Számra, pontra, sorra vagy csíkos mondatra: kinyílik a részlete. Mellé bökve bezárul.', ''], ['Húzás', () => '', 'Diagramon tartsd nyomva, vagy húzd oldalra az ujjad. Minden szám arra a napra vált.', 'Mellé bökve visszaáll.'], ['Rész címe', () => '', 'Bökj rá, és itt nyílik meg a magyarázata.', ''],
       ['Rendezés', () => '', 'Sorrend, ki és be kapcsolás, új jegyzet blokk. Kikapcsolva az adat megmarad.', `Most ${A.blokkok.filter(b => b.be).length} rész látszik, ${A.blokkok.filter(b => !b.be).length} ki van kapcsolva.`],
       ['Raktár', () => '', 'Kikapcsolt részek: Tanács, Korábbi bejegyzések, Fény (napkelte, napnyugta), Csúcsok (rekordok), Jegyzet.', ''], ['Bemutató', () => '', 'A rövid, kipróbálós változat.', ''],

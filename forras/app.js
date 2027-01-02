@@ -274,7 +274,7 @@ const B = {
     const jt = new Set(A.blokkok.filter(b => b.tipus === 'jegyzet').map(b => b.nev.toLowerCase()));
     const s = A.msg.filter(m => !jt.has(m.tema)), n = [...new Set(s.map(m => m.nap))].sort().reverse();
     e.innerHTML = `<details><summary><h2>Korábbi bejegyzések</h2><span class="h">${n.length} bejegyzés</span></summary>` +
-      (n.map(d => `<div class="het"><div class="n h">${rovid(d)}</div>${s.filter(m => m.nap === d).sort((a, b) => (b.tema === 'lényeg') - (a.tema === 'lényeg')).map(m => `<p class="${m.tema === 'lényeg' ? '' : 'h'}">${m.tema === 'kísérlet' ? 'Kísérlet: ' : ''}${h(m.szoveg.replace(/\s*\{[^}]*\}/, ''))}</p>`).join('')}</div>`).join('') || ures('Még üres.')) + '</details>';
+      (n.map(d => `<div class="het"><div class="n h">${rovid(d)}</div>${s.filter(m => m.nap === d).sort((a, b) => (b.tema === 'lényeg') - (a.tema === 'lényeg')).map(m => `<p class="${m.tema === 'lényeg' ? '' : 'h'}">${m.tema === 'kísérlet' ? 'Kísérlet: ' : ''}${h(m.szoveg.replace(/\s*\{[^}]*\}/, '').replace(/ \| /g, ', '))}</p>`).join('')}</div>`).join('') || ures('Még üres.')) + '</details>';
     $('details', e).ontoggle = () => jel('nyit');
   },
 
@@ -373,8 +373,8 @@ B['Heti forma'] = B['Heti összesítő']; /* régi név a mentett adatokban */
 function blokkEl(b, o) { const e = document.createElement('section'); e.className = 'b'; e.dataset.nev = b.nev; try { B[b.nev] ? B[b.nev](e, o) : altalanos(e, b); } catch (x) { e.innerHTML = fejlec(b.nev) + ures('Ezt most nem sikerült kirajzolni.'); console.error(x); } kiemel(e, b.nev); const c = $('h2', e); if (c && UTM[b.nev]) c.onclick = ev => { ev.stopPropagation(); utmutato(b.nev); }; return e; }
 function kirajzol(o) {
   const t = ma(), d = nap(t);
-  oldal.innerHTML = `<div class="fej"><h1>DES</h1><span class="h">${HOSSZU[d.getUTCMonth()]} ${d.getUTCDate()}., ${['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][d.getUTCDay()]}</span></div><button class="b lenyeg" aria-label="Napi pörgetés indítása"><span>${h(mondat())}</span><i></i></button><div class="felso"></div><main></main>`;
-  $('.lenyeg', oldal).onclick = () => osszNyit(true);
+  oldal.innerHTML = `<div class="fej"><h1>DES</h1><span class="h">${HOSSZU[d.getUTCMonth()]} ${d.getUTCDate()}., ${['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'][d.getUTCDay()]}</span>${menuGomb()}</div><button class="b lenyeg" aria-label="Napi pörgetés indítása"><span>${h(mondat())}</span><i></i></button><div class="felso"></div><main></main>`;
+  $('.lenyeg', oldal).onclick = () => osszNyit(true); $('.menug', oldal).onclick = ev => { ev.stopPropagation(); menu(); };
   nyitva = null;
   felso($('.felso', oldal));
   const m = $('main', oldal);
@@ -382,19 +382,26 @@ function kirajzol(o) {
   const er = erkezes();
   const f = document.createElement('footer'); f.className = 'lab';
   const jz = jegyzetek();
-  f.innerHTML = `<button class="kor h" aria-label="Mikor jött meg az adat"><span class="allapot" style="--p:${MIN[[3, 1, 0][jz.szint]][1]}">${jz.sorok.map(x => `<span>${h(x)}</span>`).join('')}<span class="nap">${er.slice(0, 2).filter(x => x.nap).map(x => `${x.nev} ${rovid(x.nap)}`).join(', ')}</span></span><i></i></button><button class="tobb" aria-expanded="false"><span>Beállítások és súgó</span><i></i></button><nav hidden><button class="gomb">Rendezés</button><button class="gomb">Célok</button><button class="gomb">Bemutató</button><button class="gomb">Útmutató</button></nav>`;
-  $('.tobb', f).onclick = ev => {
-    const n = $('nav', f), ny = n.hidden; n.hidden = !ny; ev.currentTarget.setAttribute('aria-expanded', ny); if (!ny) return;
-    if (!lassu()) $$('.gomb', n).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}, 420, i * 50, {}));
-    scrollTo({top: document.documentElement.scrollHeight, behavior: lassu() ? 'auto' : 'smooth'});
-  };
+  f.innerHTML = `<button class="kor h" aria-label="Mikor jött meg az adat"><span class="allapot" style="--p:${MIN[[3, 1, 0][jz.szint]][1]}">${jz.sorok.map(x => `<span>${h(x)}</span>`).join('')}<span class="nap">${er.slice(0, 2).filter(x => x.nap).map(x => `${x.nev} ${rovid(x.nap)}`).join(', ')}</span></span><i></i></button>`;
   $('.kor', f).onclick = ev => {
     ev.stopPropagation();
     felugro(f, '<b>Mikor jött meg az adat</b>' + erkezes().map(x => `<div class="erk"><span>${x.nev}${x.nap ? ' ' + rovid(x.nap) : ''}<br><span class="h">${h(x.bal)}</span></span><b class="${x.a === 1 || x.a === 3 ? 'sarga' : ''}">${h(x.jobb)}</b></div>`).join(''));
     const p = $('.felugro', f); p.style.top = 'auto'; p.style.bottom = '0';
   };
-  const g = $$('.gomb', f); g[0].onclick = () => rendezo(); g[1].onclick = () => celok(); g[2].onclick = () => cimlap(); g[3].onclick = () => utmutato('Kezdés');
   oldal.append(f);
+}
+
+/* ---------- menü a fejlécben: futó kísérletek, új kísérlet, beállítások, súgó ---------- */
+const MENU = [['Rendezés', 'mi látszik, milyen sorrendben', () => rendezo()], ['Célok', 'a számaid, és hogy miért annyi', () => celok()], ['Bemutató', 'végigvisz, közben kipróbálod', () => cimlap()], ['Útmutató', 'melyik szám mit jelent', () => utmutato('Kezdés')]];
+function menuGomb() { const n = felfedez().filter(x => x.kis && !x.veg).length; return `<button class="menug" aria-haspopup="dialog" aria-label="Menü${n ? `, ${n} kísérlet fut` : ''}"><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 3H21M1 13H21"/></svg>${n ? `<b>${n}</b>` : ''}</button>`; }
+function menu() {
+  const f = $('.fej', oldal), K = felfedez().filter(x => x.kis); if (nyitva && nyitva.p.parentNode === f) return csuk();
+  const fent = () => { nyitva.p.style.top = f.offsetHeight + 12 + 'px'; };
+  felugro(f, `<div class="h">Heti kísérlet</div>${K.length ? K.map(x => `<button class="kisf"><span>${h(x.cim)}</span><span class="h">${x.veg ? 'kész' : h(x.ertek)}</span>${kisSav(x)}</button>`).join('') : '<p class="h">Most egy sem fut.</p>'}<button class="msor ujk"><span>Új kísérlet</span><i></i></button><div class="mlista">${MENU.map(m => `<button class="msor"><span>${m[0]}<span class="h">${m[1]}</span></span><i></i></button>`).join('')}</div>`); fent();
+  const p = nyitva.p; p.setAttribute('aria-label', 'Menü');
+  $$('.kisf', p).forEach((b, i) => b.onclick = () => reszlet(f, K[i], b));
+  $('.ujk', p).onclick = () => { felugro(f, '<div class="h">Heti kísérlet</div><p class="fmond" style="margin-top:6px">Mit próbálsz ki hét napig?</p><div class="kisv2"></div>'); kisValaszt($('.kisv2', nyitva.p), csuk); fent(); };
+  $$('.mlista .msor', p).forEach((b, i) => b.onclick = () => { csuk(); MENU[i][2](); });
 }
 
 /* ---------- a fejléc ---------- */

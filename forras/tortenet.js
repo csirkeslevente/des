@@ -33,8 +33,8 @@ function kepek() {
   const koz = ujak().sort((a, b) => (b.id === fo) - (a.id === fo)).filter(x => x.kep && x.id !== 'lejar' && x.id !== 'vissza' && (!x.claude || !cl++)).slice(0, 5 - K.length).map(kep), gy = P ? gyenge(P)[0] : null;
   if (gy && koz.length + K.length < 5) koz.push(gondKep(gy));
   if (koz.length < 2) { const r = F.filter(x => x.kep && x.hely && x.id !== 'vissza' && !koz.some(k => k.x === x)); const q = r.find(x => x.id === fo) || r[kul('2026-01-01', t) % r.length]; if (q) koz.unshift(kep(q)); }
-  const f = F.find(x => x.id === 'kis'), te = teendo();
-  return K.concat(koz, f && f.fut && !f.veg ? {c: 'Heti kísérlet', m: f.cim + '.', g: `<div class="hal"><i style="width:${parseInt(f.ertek) / 7 * 100}%"></i></div><p class="h" style="margin:12px 0 22px">${f.ertek}</p>`, veg: 1} :
+  const f = F.filter(x => x.kis && !x.veg), te = teendo();
+  return K.concat(koz, f.length ? {c: 'Heti kísérlet', m: f.length > 1 ? 'Ezeket vállaltad.' : f[0].cim + '.', g: `<div class="kisk">${f.map(x => `${f.length > 1 ? `<p>${h(x.cim)}</p>` : ''}${kisSav(x)}<p class="h">${x.ertek}</p>`).join('')}</div>`, veg: 1} :
     te ? {c: 'Egy dolog a hétre', m: te.sz + '.', g: te.ig ? `<p class="h" style="margin:0 0 22px">${te.ig === t ? 'Ma jár le.' : `${nagyk(HOSSZU[nap(te.ig).getUTCMonth()])} ${nap(te.ig).getUTCDate()}-ig, még ${kul(t, te.ig)} nap.`}</p>` : '', veg: 1, kis: 1} : {c: 'Ennyi a mai', m: mondat(), g: '', veg: 1, kis: 1});
 }
 const ossz_jegy = () => '3' + (A.ej.length ? A.ej[A.ej.length - 1].nap : ma()) + ((A.utolso('lényeg')[0] || {}).nap || '');
@@ -55,9 +55,8 @@ function kepre(i) {
   jel('kep', i);
 }
 function valaszt(e) {
-  const g = $('.kg', e); $('.kc', e).textContent = 'Heti kísérlet'; $('.km', e).textContent = 'Egy dolog, hét nap. A végén kiderül, látszott-e bármi.'; e.classList.add('valasztas');
-  g.innerHTML = KIS.map(k => `<button class="gomb kisg">${h(k)}</button>`).join(''); if (!lassu()) $$('.kisg', g).forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'none'}, 700, i * 70, {}));
-  $$('.kisg', g).forEach(b => b.onclick = async ev => { ev.stopPropagation(); $$('.kisg', g).forEach(z => z.disabled = true); if (await kuld({mit: 'jegyzet', tema: 'kísérlet', szoveg: b.textContent})) { szolj('Elindult. Hét éjszaka múlva itt az eredmény.'); osszZar(); } else $$('.kisg', g).forEach(z => z.disabled = false); });
+  const g = $('.kg', e); $('.kc', e).textContent = 'Heti kísérlet'; $('.km', e).textContent = 'Mit próbálsz ki hét napig?'; e.classList.add('valasztas');
+  kisValaszt(g, osszZar); if (!lassu()) [...$$('.kisg', g), $('.kismehet', g)].forEach((x, i) => mozdit(x, {opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'none'}, 420, i * 45, {}));
 }
 const lepj = d => { if (!O || O.megy) return; const j = O.i + d; if (j >= 0 && j < O.k.length) kepre(j); };
 const allj = a => { if (!O) return; O.all = a; O.classList.toggle('all', a); if (O.ora && O.ora.playState !== 'finished') a ? O.ora.pause() : O.ora.play(); };
@@ -75,8 +74,8 @@ function osszNyit(kezzel) {
   O.addEventListener('pointerdown', ev => { if (ev.target.closest('button')) return; id = ev.pointerId; x0 = ev.clientX; y0 = ev.clientY; t0 = performance.now(); allj(true); });
   const fel = ev => {
     if (ev.pointerId !== id) return; id = null; allj(false); if (ev.type !== 'pointerup') return; const dx = ev.clientX - x0, dy = ev.clientY - y0, r = O.getBoundingClientRect();
-    if (dy > 90 && dy > Math.abs(dx)) return osszZar(); if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return lepj(dx < 0 ? 1 : -1);
-    if (performance.now() - t0 < 320 && Math.abs(dx) < 12 && Math.abs(dy) < 12) lepj(ev.clientX - r.left < r.width * .3 ? -1 : 1);
+    if (dy > 90 && dy > Math.abs(dx)) return osszZar(); if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return $('.valasztas', O) && dx < 0 ? null : lepj(dx < 0 ? 1 : -1);
+    if ($('.valasztas', O)) return; if (performance.now() - t0 < 320 && Math.abs(dx) < 12 && Math.abs(dy) < 12) lepj(ev.clientX - r.left < r.width * .3 ? -1 : 1);
   };
   O.addEventListener('pointerup', fel); O.addEventListener('pointercancel', fel); O.addEventListener('contextmenu', ev => ev.preventDefault()); O.addEventListener('click', ev => ev.stopPropagation());
   $('.zar', O).onclick = () => osszZar(); kepre(0);
